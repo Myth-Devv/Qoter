@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src=".github/assets/icon.svg" alt="Codix logo" width="128">
+<img src=".github/assets/icon.svg" alt="Qoter logo" width="128">
 
-# Codix
+# Qoter
 
 **An AI coding agent and chat assistant that runs on your Android phone.**
 
@@ -24,7 +24,7 @@ No PC needed. No root needed.
 
 ## About
 
-Codix is a native Android app, written in Kotlin with Jetpack Compose, for working on real code projects from your phone. Forked from [Sanuu7/AndroidHarness](https://github.com/Sanuu7/AndroidHarness), renamed and rebranded as Codix v1.0.0. The agent reads and edits files, runs commands in a real Linux toolchain (bash, git, python, node), pushes to GitHub, drives a browser, and shows every step in a chat you can inspect.
+Qoter is a native Android app, written in Kotlin with Jetpack Compose, for working on real code projects from your phone. Forked from [Sanuu7/AndroidHarness](https://github.com/Sanuu7/AndroidHarness), renamed and rebranded as Qoter v1.0.0. The agent reads and edits files, runs commands in a real Linux toolchain (bash, git, python, node), pushes to GitHub, drives a browser, and shows every step in a chat you can inspect.
 
 The app has two sections:
 

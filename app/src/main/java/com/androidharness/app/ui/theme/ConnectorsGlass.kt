@@ -3,6 +3,7 @@ package com.androidharness.app.ui.theme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -16,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawPath
+import androidx.compose.ui.draw.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -195,7 +197,7 @@ fun LiveIndicator(
         label = "pulse"
     )
     androidx.compose.foundation.layout.Box(
-        modifier = modifier.size(8.dp).graphicsLayer { this.alpha = alpha.value },
+        modifier = modifier.size(8.dp).graphicsLayer { alpha = alpha.value  },
         contentAlignment = Alignment.Center
     ) {
         androidx.compose.foundation.Canvas(Modifier.size(8.dp)) {
@@ -217,7 +219,7 @@ fun ConnectorTypeChip(
         text = label,
         modifier = modifier
             .padding(horizontal = 10.dp, vertical = 4.dp)
-            .graphicsLayer { this.alpha = 0.95f },
+            .graphicsLayer { alpha = 0.95f  },
         style = MaterialTheme.typography.labelSmall,
         color = contentColor,
         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
@@ -370,7 +372,7 @@ fun ConnectorsActionButton(
             modifier = modifier
                 .height(40.dp)
                 .padding(horizontal = 16.dp)
-                .graphicsLayer { this.alpha = if (enabled) 1f else 0.5f },
+                .graphicsLayer { alpha = if (enabled) 1f else 0.5f  },
             enabled = enabled,
             colors = colors
         ) {
@@ -388,7 +390,7 @@ fun ConnectorsActionButton(
             modifier = modifier
                 .height(40.dp)
                 .padding(horizontal = 16.dp)
-                .graphicsLayer { this.alpha = if (enabled) 1f else 0.5f },
+                .graphicsLayer { alpha = if (enabled) 1f else 0.5f  },
             enabled = enabled,
             colors = colors
         ) {

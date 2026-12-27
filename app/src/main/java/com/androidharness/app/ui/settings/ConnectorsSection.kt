@@ -12,13 +12,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.Chip
-import androidx.compose.material3.ChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -179,7 +176,7 @@ internal fun ConnectorsSection(container: AppContainer) {
             name = s.name,
             detail = if (s.isRemote) "Remote MCP server (${s.type})" else "Local MCP: ${s.command} ${s.args.joinToString(" ")}",
             glyph = ConnectorIcons.MCP_SERVER,
-            kind = if (s.isRemote) ConnectorKind.REMOTE else ConnectorKind.LOCAL,
+            kind = if (s.isRemote) ConnectorDef.ConnectorKind.REMOTE else ConnectorDef.ConnectorKind.LOCAL,
             mcpConfig = s,
             color = MaterialTheme.colorScheme.primary.value.toInt()
         )

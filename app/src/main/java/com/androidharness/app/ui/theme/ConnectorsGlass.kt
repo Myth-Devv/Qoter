@@ -1,5 +1,7 @@
 package com.androidharness.app.ui.theme
 
+import com.androidharness.app.ui.settings.ConnectorsFilter
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -336,11 +338,7 @@ fun ConnectorsFilterTabs(
     }
 }
 
-enum class ConnectorsFilter(val label: String) {
-    ALL("All"),
-    CONNECTED("Connected"),
-    AVAILABLE("Available")
-}
+
 
 /** Action button for connect/disconnect. */
 @Composable

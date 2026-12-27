@@ -19,8 +19,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.animation.core.animateContentSize
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.TextOverflow
 import com.androidharness.app.AppContainer
 import com.androidharness.app.R
 import com.androidharness.app.data.AppSettings
@@ -51,7 +54,7 @@ internal fun ConnectorsSection(container: AppContainer) {
     val servers by mcpManager.servers.collectAsStateWithLifecycle(initialValue = emptyList())
     var filter by remember { mutableStateOf(ConnectorsFilter.ALL) }
     var query by remember { mutableStateOf("") }
-    var expanded by remember { mutableMapOf<String, Boolean>() }
+    var expandedMap by remember { mutableMapOf<String, Boolean>() }
 
     // Static popular connectors (brand icons + meta)
     val popularConnectors = remember {
@@ -154,15 +157,30 @@ internal fun ConnectorsSection(container: AppContainer) {
             id = "mcp:${s.name}",
             name = s.name,
             detail = if (s.isRemote) "Remote MCP server (${s.type})" else "Local MCP: ${s.command} ${s.args.joinToString(" ")}",
-            glyph = ConnectorIcons.MCP_SERVER,
+            glyph = Connectorandroidx.compose.material.icons.Icons.Default.DeveloperBoard,
             kind = if (s.isRemote) ConnectorDef.ConnectorKind.REMOTE else ConnectorDef.ConnectorKind.LOCAL,
             mcpConfig = s,
-            color = MaterialTheme.colorScheme.primary.toArgb()
+            color = MaterialTheme.colorScheme.primary.value.toInt()
         )
     }
 
     val allConnectors = (popularConnectors + mcpConnectors)
         .filter { it.matches(filter, query) }
+        .filter { connector ->
+            when (filter) {
+                ConnectorsFilter.ALL -> true
+                ConnectorsFilter.CONNECTED -> false // filtered below using live state
+                ConnectorsFilter.AVAILABLE -> true
+            }
+        }
+        .filter { connector ->
+            val connected = connector.isConnected(settings, mcpManager)
+            when (filter) {
+                ConnectorsFilter.ALL -> true
+                ConnectorsFilter.CONNECTED -> connected
+                ConnectorsFilter.AVAILABLE -> !connected
+            }
+        }
         .sortedBy { it.name.lowercase() }
 
     ConnectorsGlassSurface(
@@ -252,8 +270,8 @@ internal fun ConnectorsSection(container: AppContainer) {
                                 if (connect) connector.connect(scope, uiContext, mcpManager, settings, container)
                                 else connector.disconnect(scope, mcpManager, settings)
                             },
-                            onDetail = { expanded[connector.id] = !(expanded[connector.id] ?: false) },
-                            expanded = expanded[connector.id] ?: false
+                            onDetail = { expandedMap[connector.id] = !(expandedMap[connector.id] ?: false) },
+                            expandedValue = expandedMap[connector.id] ?: false
                         )
                     }
                 }
@@ -311,7 +329,7 @@ private fun ConnectorRow(
     isReadOnly: Boolean,
     onToggle: (Boolean) -> Unit,
     onDetail: () -> Unit,
-    expanded: Boolean
+    expandedValue: Boolean
 ) {
     val color = Color(connector.color)
     val statusText = when {
@@ -325,14 +343,14 @@ private fun ConnectorRow(
         else -> MaterialTheme.colorScheme.tertiary
     }
 
-    val isExpanded by remember { mutableStateOf(expanded) }
-    if (isExpanded != expanded) onDetail()
+    val isExpanded by remember { mutableStateOf(expandedValue) }
+    if (isExpanded != expandedValue) onDetail()
 
     ConnectorsGlassCard(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize()
-            .graphicsLayer { this.alpha = if (isConnected) 1f else 0.9f }
+            .graphicsLayer { alpha = if (isConnected) 1f else 0.9f }
     ) {
         Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(0.dp)) {
             // Main row
@@ -544,8 +562,9 @@ data class ConnectorDef(
         }
         return when (filter) {
             ConnectorsFilter.ALL -> true
-            ConnectorsFilter.CONNECTED -> isConnected(dummySettings, dummyMcp)
-            ConnectorsFilter.AVAILABLE -> !isConnected(dummySettings, dummyMcp)
+            // Filter state is applied at the list level in ConnectorsSection; here we just pass through.
+            ConnectorsFilter.CONNECTED -> true
+            ConnectorsFilter.AVAILABLE -> true
         }
     }
 
@@ -682,25 +701,4 @@ object ConnectorIcons {
     }
 }
 
-// Dummy settings for filter matching at compile time
-private val dummySettings = AppSettings()
-
-// Simple McpManager wrapper for filter matching - doesn't actually connect
-private object DummyMcpManager {
-    val servers: kotlinx.coroutines.flow.StateFlow<List<McpServerConfig>> = kotlinx.coroutines.flow.MutableStateFlow(emptyList())
-    val _statuses: kotlinx.coroutines.flow.MutableStateFlow<Map<String, McpServerStatus>> = kotlinx.coroutines.flow.MutableStateFlow(emptyMap())
-    fun statusFor(name: String): McpServerStatus? = null
-    suspend fun connect(name: String) {}
-    suspend fun setServerEnabled(name: String, enabled: Boolean) {}
-    fun disconnect(name: String) {}
-    fun disconnectAll() {}
-    fun configuration(workspace: com.androidharness.app.workspace.WorkspaceFs): com.androidharness.app.config.HarnessConfig =
-        com.androidharness.app.config.HarnessConfig()
-    fun workspaceConfigs(workspace: com.androidharness.app.workspace.WorkspaceFs, snapshot: com.androidharness.app.config.HarnessConfig): List<McpServerConfig> = emptyList()
-    fun workspaceConnectionName(workspace: com.androidharness.app.workspace.WorkspaceFs, config: McpServerConfig): String = ""
-    suspend fun addServer(config: McpServerConfig) {}
-    suspend fun removeServer(name: String) {}
-    fun getToolsForWorkspace(workspace: com.androidharness.app.workspace.WorkspaceFs, snapshot: com.androidharness.app.config.HarnessConfig, permissionMode: com.androidharness.app.agent.PermissionMode, leaseId: String?): List<com.androidharness.app.tools.Tool> = emptyList()
-}
-
-private val dummyMcp = DummyMcpManager
+// Filter matching uses the live values passed in; no dummies needed.

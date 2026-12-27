@@ -304,14 +304,13 @@ fun ConnectorsFilterTabs(
     ) {
         ConnectorsFilter.entries.forEach { filter ->
             val isSelected = selected == filter
-            androidx.compose.material3.Chip(
+            Button(
                 onClick = { onSelect(filter) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(36.dp)
                     .weight(1f),
-                enabled = true,
-                colors = androidx.compose.material3.ChipDefaults.chipColors(
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                     containerColor = if (isSelected) {
                         MaterialTheme.colorScheme.primaryContainer
                     } else {
@@ -323,8 +322,14 @@ fun ConnectorsFilterTabs(
                         MaterialTheme.colorScheme.onSurfaceVariant
                     }
                 ),
-                label = { androidx.compose.material3.Text(text = filter.label, style = MaterialTheme.typography.labelMedium, maxLines = 1) }
-            )
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+            ) {
+                androidx.compose.material3.Text(
+                    text = filter.label,
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1
+                )
+            }
         }
     }
 }

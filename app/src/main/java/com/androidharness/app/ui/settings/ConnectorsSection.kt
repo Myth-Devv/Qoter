@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.graphicsLayer
+import androidx.compose.ui.draw.graphicsLayer
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -87,7 +88,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "Discord",
                 detail = "Read and reply in your servers",
                 glyph = ConnectorIcons.DISCORD,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "Discord Developer Portal → Bot → Token",
                 color = 0xFF5865F2.toInt(),
                 readOnly = true
@@ -97,7 +98,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "Telegram",
                 detail = "Chat with your AI from anywhere",
                 glyph = ConnectorIcons.TELEGRAM,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "BotFather → /newbot → Token",
                 color = 0xFF229ED9.toInt(),
                 readOnly = true
@@ -107,7 +108,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "GitHub",
                 detail = "Issues, PRs and code — already linked",
                 glyph = ConnectorIcons.GITHUB,
-                kind = ConnectorKind.NATIVE,
+                kind = ConnectorDef.ConnectorKind.NATIVE,
                 color = 0xFF2B2F36.toInt(),
                 autoConnect = true
             ),
@@ -116,7 +117,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "WhatsApp",
                 detail = "Business API — needs Meta app review",
                 glyph = ConnectorIcons.WHATSAPP,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "Meta Developer → WhatsApp Business → Token",
                 color = 0xFF25D366.toInt(),
                 readOnly = true
@@ -126,7 +127,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "YouTube",
                 detail = "Uploads, comments, analytics",
                 glyph = ConnectorIcons.YOUTUBE,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "Google Cloud → YouTube Data API v3 + OAuth",
                 color = 0xFFFF0033.toInt(),
                 readOnly = true
@@ -136,7 +137,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "Instagram",
                 detail = "Creator account · posts and DMs",
                 glyph = ConnectorIcons.INSTAGRAM,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "Meta Developer → Instagram Graph API → Token",
                 color = 0xFFE1306C.toInt(),
                 readOnly = true
@@ -146,7 +147,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "Facebook",
                 detail = "Page posts, comments, Messenger",
                 glyph = ConnectorIcons.FACEBOOK,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "Meta Developer → Facebook Graph API → Token",
                 color = 0xFF1877F2.toInt(),
                 readOnly = true
@@ -156,7 +157,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "X (Twitter)",
                 detail = "Posts, DMs, spaces",
                 glyph = ConnectorIcons.X,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "X Developer → OAuth 2.0 → Token",
                 color = 0xFF000000.toInt(),
                 readOnly = true
@@ -166,7 +167,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "Spotify",
                 detail = "Playlists, playback, library",
                 glyph = ConnectorIcons.SPOTIFY,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "Spotify Developer → OAuth → Token",
                 color = 0xFF1DB954.toInt(),
                 readOnly = true
@@ -272,7 +273,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                         ConnectorRow(
                             connector = connector,
                             isConnected = connector.isConnected(settings, mcpManager),
-                            isReadOnly = connector.kind != ConnectorKind.NATIVE || connector.readOnly,
+                            isReadOnly = connector.kind != ConnectorDef.ConnectorKind.NATIVE || connector.readOnly,
                             onToggle = { connect ->
                                 if (connect) connector.connect(scope, uiContext, mcpManager, settings, container)
                                 else connector.disconnect(scope, mcpManager, settings)
@@ -397,15 +398,15 @@ private fun ConnectorRow(
                         if (isConnected) {
                             ConnectorTypeChip(
                                 label = when {
-                                    connector.kind == ConnectorKind.NATIVE -> "Native"
-                                    connector.kind == ConnectorKind.LOCAL -> "Local"
+                                    connector.kind == ConnectorDef.ConnectorKind.NATIVE -> "Native"
+                                    connector.kind == ConnectorDef.ConnectorKind.LOCAL -> "Local"
                                     else -> "Remote"
                                 },
                                 icon = { mod ->
                                     Icon(
                                         imageVector = when (connector.kind) {
-                                            ConnectorKind.NATIVE -> androidx.compose.material.icons.Icons.Default.Code
-                                            ConnectorKind.LOCAL -> androidx.compose.material.icons.Icons.Default.Terminal
+                                            ConnectorDef.ConnectorKind.NATIVE -> androidx.compose.material.icons.Icons.Default.Code
+                                            ConnectorDef.ConnectorKind.LOCAL -> androidx.compose.material.icons.Icons.Default.Terminal
                                             else -> androidx.compose.material.icons.Icons.Default.Cloud
                                         },
                                         contentDescription = null,
@@ -571,13 +572,13 @@ data class ConnectorDef(
     }
 
     fun isConnected(settings: AppSettings, mcpManager: McpManager): Boolean = when {
-        kind == ConnectorKind.NATIVE -> autoConnect || (id == "github")
+        kind == ConnectorDef.ConnectorKind.NATIVE -> autoConnect || (id == "github")
         else -> mcpConfig?.enabled == true && mcpManager.statusFor(mcpConfig!!.name)?.state == "connected"
     }
 
     fun connect(scope: CoroutineScope, context: Context, mcpManager: McpManager, settings: AppSettings, container: AppContainer) {
         when (kind) {
-            ConnectorKind.NATIVE -> {
+            ConnectorDef.ConnectorKind.NATIVE -> {
                 if (id == "github") {
                     // GitHub handled by existing GitHubIntegrationSection
                 }
@@ -596,7 +597,7 @@ data class ConnectorDef(
 
     fun disconnect(scope: CoroutineScope, mcpManager: McpManager, settings: AppSettings) {
         when (kind) {
-            ConnectorKind.NATIVE -> { /* handled elsewhere */ }
+            ConnectorDef.ConnectorKind.NATIVE -> { /* handled elsewhere */ }
             else -> mcpConfig?.let {
                 scope.launch(Dispatchers.IO) { mcpManager.setServerEnabled(it.name, false) }
             }

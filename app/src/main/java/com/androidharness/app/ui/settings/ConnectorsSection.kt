@@ -1,44 +1,67 @@
 package com.androidharness.app.ui.settings
 
 import android.content.Context
-import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.Chip
+import androidx.compose.material3.ChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.animation.animateContentSize
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.graphicsLayer
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.tween
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.TextOverflow
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.androidharness.app.AppContainer
 import com.androidharness.app.R
 import com.androidharness.app.data.AppSettings
 import com.androidharness.app.data.FeatureAvailability
-import com.androidharness.app.data.SettingsRepository
 import com.androidharness.app.tools.mcp.McpManager
 import com.androidharness.app.tools.mcp.McpServerConfig
 import com.androidharness.app.tools.mcp.McpServerStatus
-import com.androidharness.app.ui.theme.*
+import com.androidharness.app.ui.theme.HarnessGlassMode
+import com.androidharness.app.ui.theme.LocalHarnessGlass
+import com.androidharness.app.ui.theme.LiveIndicator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.rememberCoroutineScope
-import kotlin.math.max
 
 /**
  * Liquid-glass Connectors hub.
@@ -54,7 +77,7 @@ internal fun ConnectorsSection(container: AppContainer) {
     val servers by mcpManager.servers.collectAsStateWithLifecycle(initialValue = emptyList())
     var filter by remember { mutableStateOf(ConnectorsFilter.ALL) }
     var query by remember { mutableStateOf("") }
-    var expandedMap by remember { mutableMapOf<String, Boolean>() }
+    val expandedMap = remember { mutableMapOf<String, Boolean>() }
 
     // Static popular connectors (brand icons + meta)
     val popularConnectors = remember {
@@ -64,7 +87,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "Discord",
                 detail = "Read and reply in your servers",
                 glyph = ConnectorIcons.DISCORD,
-                kind = ConnectorDef.ConnectorKind.REMOTE,
+                kind = ConnectorKind.REMOTE,
                 oauthHint = "Discord Developer Portal → Bot → Token",
                 color = 0xFF5865F2.toInt(),
                 readOnly = true
@@ -74,7 +97,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "Telegram",
                 detail = "Chat with your AI from anywhere",
                 glyph = ConnectorIcons.TELEGRAM,
-                kind = ConnectorDef.ConnectorKind.REMOTE,
+                kind = ConnectorKind.REMOTE,
                 oauthHint = "BotFather → /newbot → Token",
                 color = 0xFF229ED9.toInt(),
                 readOnly = true
@@ -84,7 +107,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "GitHub",
                 detail = "Issues, PRs and code — already linked",
                 glyph = ConnectorIcons.GITHUB,
-                kind = ConnectorDef.ConnectorKind.NATIVE,
+                kind = ConnectorKind.NATIVE,
                 color = 0xFF2B2F36.toInt(),
                 autoConnect = true
             ),
@@ -93,7 +116,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "WhatsApp",
                 detail = "Business API — needs Meta app review",
                 glyph = ConnectorIcons.WHATSAPP,
-                kind = ConnectorDef.ConnectorKind.REMOTE,
+                kind = ConnectorKind.REMOTE,
                 oauthHint = "Meta Developer → WhatsApp Business → Token",
                 color = 0xFF25D366.toInt(),
                 readOnly = true
@@ -103,7 +126,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "YouTube",
                 detail = "Uploads, comments, analytics",
                 glyph = ConnectorIcons.YOUTUBE,
-                kind = ConnectorDef.ConnectorKind.REMOTE,
+                kind = ConnectorKind.REMOTE,
                 oauthHint = "Google Cloud → YouTube Data API v3 + OAuth",
                 color = 0xFFFF0033.toInt(),
                 readOnly = true
@@ -113,7 +136,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "Instagram",
                 detail = "Creator account · posts and DMs",
                 glyph = ConnectorIcons.INSTAGRAM,
-                kind = ConnectorDef.ConnectorKind.REMOTE,
+                kind = ConnectorKind.REMOTE,
                 oauthHint = "Meta Developer → Instagram Graph API → Token",
                 color = 0xFFE1306C.toInt(),
                 readOnly = true
@@ -123,7 +146,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "Facebook",
                 detail = "Page posts, comments, Messenger",
                 glyph = ConnectorIcons.FACEBOOK,
-                kind = ConnectorDef.ConnectorKind.REMOTE,
+                kind = ConnectorKind.REMOTE,
                 oauthHint = "Meta Developer → Facebook Graph API → Token",
                 color = 0xFF1877F2.toInt(),
                 readOnly = true
@@ -133,7 +156,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "X (Twitter)",
                 detail = "Posts, DMs, spaces",
                 glyph = ConnectorIcons.X,
-                kind = ConnectorDef.ConnectorKind.REMOTE,
+                kind = ConnectorKind.REMOTE,
                 oauthHint = "X Developer → OAuth 2.0 → Token",
                 color = 0xFF000000.toInt(),
                 readOnly = true
@@ -143,7 +166,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "Spotify",
                 detail = "Playlists, playback, library",
                 glyph = ConnectorIcons.SPOTIFY,
-                kind = ConnectorDef.ConnectorKind.REMOTE,
+                kind = ConnectorKind.REMOTE,
                 oauthHint = "Spotify Developer → OAuth → Token",
                 color = 0xFF1DB954.toInt(),
                 readOnly = true
@@ -157,30 +180,15 @@ internal fun ConnectorsSection(container: AppContainer) {
             id = "mcp:${s.name}",
             name = s.name,
             detail = if (s.isRemote) "Remote MCP server (${s.type})" else "Local MCP: ${s.command} ${s.args.joinToString(" ")}",
-            glyph = Connectorandroidx.compose.material.icons.Icons.Default.DeveloperBoard,
-            kind = if (s.isRemote) ConnectorDef.ConnectorKind.REMOTE else ConnectorDef.ConnectorKind.LOCAL,
+            glyph = ConnectorIcons.MCP_SERVER,
+            kind = if (s.isRemote) ConnectorKind.REMOTE else ConnectorKind.LOCAL,
             mcpConfig = s,
             color = MaterialTheme.colorScheme.primary.value.toInt()
         )
     }
 
     val allConnectors = (popularConnectors + mcpConnectors)
-        .filter { it.matches(filter, query) }
-        .filter { connector ->
-            when (filter) {
-                ConnectorsFilter.ALL -> true
-                ConnectorsFilter.CONNECTED -> false // filtered below using live state
-                ConnectorsFilter.AVAILABLE -> true
-            }
-        }
-        .filter { connector ->
-            val connected = connector.isConnected(settings, mcpManager)
-            when (filter) {
-                ConnectorsFilter.ALL -> true
-                ConnectorsFilter.CONNECTED -> connected
-                ConnectorsFilter.AVAILABLE -> !connected
-            }
-        }
+        .filter { it.matches(filter, query, settings, mcpManager) }
         .sortedBy { it.name.lowercase() }
 
     ConnectorsGlassSurface(
@@ -204,7 +212,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                         Text(
                             text = stringResource(R.string.connectors_title),
                             style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                            fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = stringResource(R.string.connectors_subtitle),
@@ -212,7 +220,6 @@ internal fun ConnectorsSection(container: AppContainer) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    // Glass mode indicator
                     if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) {
                         LiveIndicator(
                             modifier = Modifier.padding(end = 8.dp),
@@ -242,7 +249,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        androidx.compose.material3.Icon(
+                        Icon(
                             imageVector = androidx.compose.material.icons.Icons.Default.Search,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -252,7 +259,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                             text = stringResource(R.string.connectors_empty),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = androidx.compose.ui.text.TextAlign.Center
+                            textAlign = TextAlign.Center
                         )
                     }
                 }
@@ -265,7 +272,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                         ConnectorRow(
                             connector = connector,
                             isConnected = connector.isConnected(settings, mcpManager),
-                            isReadOnly = connector.kind != ConnectorDef.ConnectorKind.NATIVE || connector.readOnly,
+                            isReadOnly = connector.kind != ConnectorKind.NATIVE || connector.readOnly,
                             onToggle = { connect ->
                                 if (connect) connector.connect(scope, uiContext, mcpManager, settings, container)
                                 else connector.disconnect(scope, mcpManager, settings)
@@ -290,7 +297,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    androidx.compose.material3.Icon(
+                    Icon(
                         imageVector = androidx.compose.material.icons.Icons.Default.Add,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -301,7 +308,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                             text = stringResource(R.string.connectors_add_mcp_title),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+                            fontWeight = FontWeight.SemiBold
                         )
                         Text(
                             text = stringResource(R.string.connectors_add_mcp_desc),
@@ -365,8 +372,7 @@ private fun ConnectorRow(
                 Box(
                     modifier = Modifier.size(48.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(color)
-                        .graphicsLayer { this.shadowElevation = 2.dp },
+                        .background(color),
                     contentAlignment = Alignment.Center
                 ) {
                     connector.glyph.render(
@@ -384,22 +390,22 @@ private fun ConnectorRow(
                         Text(
                             text = connector.name,
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                            fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
-                            overflow = androidx.compose.ui.text.TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis
                         )
                         if (isConnected) {
                             ConnectorTypeChip(
                                 label = when {
-                                    connector.kind == ConnectorDef.ConnectorKind.NATIVE -> "Native"
-                                    connector.kind == ConnectorDef.ConnectorKind.LOCAL -> "Local"
+                                    connector.kind == ConnectorKind.NATIVE -> "Native"
+                                    connector.kind == ConnectorKind.LOCAL -> "Local"
                                     else -> "Remote"
                                 },
                                 icon = { mod ->
-                                    androidx.compose.material3.Icon(
+                                    Icon(
                                         imageVector = when (connector.kind) {
-                                            ConnectorDef.ConnectorKind.NATIVE -> androidx.compose.material.icons.Icons.Default.Code
-                                            ConnectorDef.ConnectorKind.LOCAL -> androidx.compose.material.icons.Icons.Default.Terminal
+                                            ConnectorKind.NATIVE -> androidx.compose.material.icons.Icons.Default.Code
+                                            ConnectorKind.LOCAL -> androidx.compose.material.icons.Icons.Default.Terminal
                                             else -> androidx.compose.material.icons.Icons.Default.Cloud
                                         },
                                         contentDescription = null,
@@ -421,7 +427,7 @@ private fun ConnectorRow(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,
-                            overflow = androidx.compose.ui.text.TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis
                         )
                         if (isConnected) {
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -454,14 +460,13 @@ private fun ConnectorRow(
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.4f), RoundedCornerShape(12.dp)),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    // OAuth/setup hint
                     connector.oauthHint?.let {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            androidx.compose.material3.Icon(
+                            Icon(
                                 imageVector = androidx.compose.material.icons.Icons.Default.InfoOutline,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
@@ -474,7 +479,6 @@ private fun ConnectorRow(
                             )
                         }
                     }
-                    // MCP tools if available
                     connector.mcpConfig?.let { cfg ->
                         val status = connector.status
                         if (status != null && status.toolCount > 0) {
@@ -482,7 +486,7 @@ private fun ConnectorRow(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                androidx.compose.material3.Icon(
+                                Icon(
                                     imageVector = androidx.compose.material.icons.Icons.Default.Code,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -500,7 +504,7 @@ private fun ConnectorRow(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                androidx.compose.material3.Icon(
+                                Icon(
                                     imageVector = androidx.compose.material.icons.Icons.Default.ErrorOutline,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.error,
@@ -514,13 +518,12 @@ private fun ConnectorRow(
                             }
                         }
                     }
-                    // Read-only badge
                     if (isReadOnly) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            androidx.compose.material3.Icon(
+                            Icon(
                                 imageVector = androidx.compose.material.icons.Icons.Default.LockOutline,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -555,21 +558,20 @@ data class ConnectorDef(
 ) {
     enum class ConnectorKind { NATIVE, LOCAL, REMOTE }
 
-    fun matches(filter: ConnectorsFilter, query: String): Boolean {
+    fun matches(filter: ConnectorsFilter, query: String, settings: AppSettings, mcpManager: McpManager): Boolean {
         if (query.isNotBlank()) {
             val q = query.lowercase()
             if (!name.lowercase().contains(q) && !detail.lowercase().contains(q)) return false
         }
         return when (filter) {
             ConnectorsFilter.ALL -> true
-            // Filter state is applied at the list level in ConnectorsSection; here we just pass through.
-            ConnectorsFilter.CONNECTED -> true
-            ConnectorsFilter.AVAILABLE -> true
+            ConnectorsFilter.CONNECTED -> isConnected(settings, mcpManager)
+            ConnectorsFilter.AVAILABLE -> !isConnected(settings, mcpManager)
         }
     }
 
     fun isConnected(settings: AppSettings, mcpManager: McpManager): Boolean = when {
-        kind == ConnectorKind.NATIVE -> autoConnect || (id == "github" && settings.githubConnected)
+        kind == ConnectorKind.NATIVE -> autoConnect || (id == "github")
         else -> mcpConfig?.enabled == true && mcpManager.statusFor(mcpConfig!!.name)?.state == "connected"
     }
 
@@ -692,7 +694,7 @@ object ConnectorIcons {
     }
     object MCP_SERVER : ConnectorGlyph {
         @Composable override fun render(modifier: Modifier, tint: Color) =
-            androidx.compose.material3.Icon(
+            Icon(
                 imageVector = androidx.compose.material.icons.Icons.Default.DeveloperBoard,
                 contentDescription = null,
                 modifier = modifier,
@@ -701,4 +703,9 @@ object ConnectorIcons {
     }
 }
 
-// Filter matching uses the live values passed in; no dummies needed.
+enum class ConnectorsFilter(val label: String) {
+    ALL("All"),
+    CONNECTED("Connected"),
+    AVAILABLE("Available")
+}
+

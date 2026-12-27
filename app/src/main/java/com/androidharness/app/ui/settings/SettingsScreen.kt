@@ -2821,7 +2821,7 @@ private fun appVersionLabel(context: Context): String = runCatching {
     context.packageManager.getPackageInfo(context.packageName, 0).versionName
 }.getOrNull().orEmpty().ifBlank { "?" }
 
-/** A project AndroidHarness leans on, listed on the About page. */
+/** A project Qoter leans on, listed on the About page. */
 private data class Credit(val name: String, val role: String, val url: String)
 
 private val BUILT_WITH = listOf(
@@ -2864,7 +2864,7 @@ private fun AboutSection(container: AppContainer) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             HarnessMark(size = 58.dp)
-            Text("AndroidHarness", style = MaterialTheme.typography.titleLarge)
+            Text("Qoter", style = MaterialTheme.typography.titleLarge)
             Text(
                 uiContext.getString(R.string.ui_a_coding_agent_that_lives_on_your),
                 style = MaterialTheme.typography.bodyMedium,

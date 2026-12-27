@@ -183,7 +183,7 @@ internal fun ConnectorsSection(container: AppContainer) {
     }
 
     val allConnectors = (popularConnectors + mcpConnectors)
-        .filter { it.matches(filter, query, settings, mcpManager) }
+        .filter { connector -> connector.matches(filter, query, settings, mcpManager) }
         .sortedBy { it.name.lowercase() }
 
     ConnectorsGlassSurface(
@@ -392,15 +392,15 @@ private fun ConnectorRow(
                         if (isConnected) {
                             ConnectorTypeChip(
                                 label = when {
-                                    connector.kind == ConnectorDef.ConnectorDef.ConnectorKind.NATIVE -> "Native"
-                                    connector.kind == ConnectorDef.ConnectorDef.ConnectorKind.LOCAL -> "Local"
+                                    connector.kind == ConnectorDef.ConnectorKind.NATIVE -> "Native"
+                                    connector.kind == ConnectorDef.ConnectorKind.LOCAL -> "Local"
                                     else -> "Remote"
                                 },
                                 icon = { mod ->
                                     Icon(
                                         imageVector = when (connector.kind) {
-                                            ConnectorDef.ConnectorDef.ConnectorKind.NATIVE -> androidx.compose.material.icons.Icons.Default.Code
-                                            ConnectorDef.ConnectorDef.ConnectorKind.LOCAL -> androidx.compose.material.icons.Icons.Default.Terminal
+                                            ConnectorDef.ConnectorKind.NATIVE -> androidx.compose.material.icons.Icons.Default.Code
+                                            ConnectorDef.ConnectorKind.LOCAL -> androidx.compose.material.icons.Icons.Default.Terminal
                                             else -> androidx.compose.material.icons.Icons.Default.Cloud
                                         },
                                         contentDescription = null,
@@ -566,13 +566,13 @@ data class ConnectorDef(
     }
 
     fun isConnected(settings: AppSettings, mcpManager: McpManager): Boolean = when {
-        kind == ConnectorDef.ConnectorDef.ConnectorKind.NATIVE -> autoConnect || (id == "github")
+        kind == ConnectorDef.ConnectorKind.NATIVE -> autoConnect || (id == "github")
         else -> mcpConfig?.enabled == true && mcpManager.statusFor(mcpConfig!!.name)?.state == "connected"
     }
 
     fun connect(scope: CoroutineScope, context: Context, mcpManager: McpManager, settings: AppSettings, container: AppContainer) {
         when (kind) {
-            ConnectorDef.ConnectorDef.ConnectorKind.NATIVE -> {
+            ConnectorDef.ConnectorKind.NATIVE -> {
                 if (id == "github") {
                     // GitHub handled by existing GitHubIntegrationSection
                 }
@@ -591,7 +591,7 @@ data class ConnectorDef(
 
     fun disconnect(scope: CoroutineScope, mcpManager: McpManager, settings: AppSettings) {
         when (kind) {
-            ConnectorDef.ConnectorDef.ConnectorKind.NATIVE -> { /* handled elsewhere */ }
+            ConnectorDef.ConnectorKind.NATIVE -> { /* handled elsewhere */ }
             else -> mcpConfig?.let {
                 scope.launch(Dispatchers.IO) { mcpManager.setServerEnabled(it.name, false) }
             }

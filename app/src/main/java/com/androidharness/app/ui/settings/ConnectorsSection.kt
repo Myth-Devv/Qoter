@@ -1,11 +1,12 @@
 package com.androidharness.app.ui.settings
 
-import androidx.compose.foundation.Image
+
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -28,8 +30,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.graphicsLayer
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -47,20 +50,19 @@ import com.androidharness.app.tools.mcp.McpManager
 import com.androidharness.app.tools.mcp.McpServerConfig
 import com.androidharness.app.tools.mcp.McpServerStatus
 import com.androidharness.app.ui.theme.ConnectorsGlassCard
-import com.androidharness.app.ui.theme.LiveIndicator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.rememberCoroutineScope
 
 /**
- * Connectors hub: popular apps + MCP servers. Read-only first; writes ask.
- * Uses plain Material3 + the app's small glass surface helper.
+ * Connectors hub: popular apps + MCP servers.
+ * Read-only by default; writes require explicit approval. Uses the app's
+ * existing ConnectorsGlassCard for consistent surfaces.
  */
 @Composable
 internal fun ConnectorsSection(container: AppContainer) {
     if (!FeatureAvailability.CONNECTORS_HUB) return
-    val uiContext = LocalContext.current
     val mcpManager = container.mcp
     val scope = rememberCoroutineScope()
     val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
@@ -69,19 +71,17 @@ internal fun ConnectorsSection(container: AppContainer) {
     var query by remember { mutableStateOf("") }
     val expandedMap = remember { mutableMapOf<String, Boolean>() }
 
-    val popularConnectors = remember {
-        listOf(
-            ConnectorDef("discord", "Discord", "Read and reply in your servers", ConnectorIcons.DISCORD, ConnectorKind.REMOTE, "Discord Developer Portal → Bot → Token", 0xFF5865F2.toInt(), readOnly = true),
-            ConnectorDef("telegram", "Telegram", "Chat with your AI from anywhere", ConnectorIcons.TELEGRAM, ConnectorKind.REMOTE, "BotFather → /newbot → Token", 0xFF229ED9.toInt(), readOnly = true),
-            ConnectorDef("github", "GitHub", "Issues, PRs and code — already linked", ConnectorIcons.GITHUB, ConnectorKind.NATIVE, null, 0xFF2B2F36.toInt(), autoConnect = true),
-            ConnectorDef("whatsapp", "WhatsApp", "Business API — needs Meta app review", ConnectorIcons.WHATSAPP, ConnectorKind.REMOTE, "Meta Developer → WhatsApp Business → Token", 0xFF25D366.toInt(), readOnly = true),
-            ConnectorDef("youtube", "YouTube", "Uploads, comments, analytics", ConnectorIcons.YOUTUBE, ConnectorKind.REMOTE, "Google Cloud → YouTube Data API v3 + OAuth", 0xFFFF0033.toInt(), readOnly = true),
-            ConnectorDef("instagram", "Instagram", "Creator account · posts and DMs", ConnectorIcons.INSTAGRAM, ConnectorKind.REMOTE, "Meta Developer → Instagram Graph API → Token", 0xFFE1306C.toInt(), readOnly = true),
-            ConnectorDef("facebook", "Facebook", "Page posts, comments, Messenger", ConnectorIcons.FACEBOOK, ConnectorKind.REMOTE, "Meta Developer → Facebook Graph API → Token", 0xFF1877F2.toInt(), readOnly = true),
-            ConnectorDef("x", "X (Twitter)", "Posts, DMs, spaces", ConnectorIcons.X, ConnectorKind.REMOTE, "X Developer → OAuth 2.0 → Token", 0xFF000000.toInt(), readOnly = true),
-            ConnectorDef("spotify", "Spotify", "Playlists, playback, library", ConnectorIcons.SPOTIFY, ConnectorKind.REMOTE, "Spotify Developer → OAuth → Token", 0xFF1DB954.toInt(), readOnly = true),
-        )
-    }
+    val popularConnectors = listOf(
+        ConnectorDef("discord", "Discord", "Read and reply in your servers", ConnectorIcons.DISCORD, ConnectorKind.REMOTE, "Discord Developer Portal → Bot → Token", 0xFF5865F2.toInt(), readOnly = true),
+        ConnectorDef("telegram", "Telegram", "Chat with your AI from anywhere", ConnectorIcons.TELEGRAM, ConnectorKind.REMOTE, "BotFather → /newbot → Token", 0xFF229ED9.toInt(), readOnly = true),
+        ConnectorDef("github", "GitHub", "Issues, PRs and code — already linked", ConnectorIcons.GITHUB, ConnectorKind.NATIVE, null, 0xFF2B2F36.toInt(), autoConnect = true),
+        ConnectorDef("whatsapp", "WhatsApp", "Business API — needs Meta app review", ConnectorIcons.WHATSAPP, ConnectorKind.REMOTE, "Meta Developer → WhatsApp Business → Token", 0xFF25D366.toInt(), readOnly = true),
+        ConnectorDef("youtube", "YouTube", "Uploads, comments, analytics", ConnectorIcons.YOUTUBE, ConnectorKind.REMOTE, "Google Cloud → YouTube Data API v3 + OAuth", 0xFFFF0033.toInt(), readOnly = true),
+        ConnectorDef("instagram", "Instagram", "Creator account · posts and DMs", ConnectorIcons.INSTAGRAM, ConnectorKind.REMOTE, "Meta Developer → Instagram Graph API → Token", 0xFFE1306C.toInt(), readOnly = true),
+        ConnectorDef("facebook", "Facebook", "Page posts, comments, Messenger", ConnectorIcons.FACEBOOK, ConnectorKind.REMOTE, "Meta Developer → Facebook Graph API → Token", 0xFF1877F2.toInt(), readOnly = true),
+        ConnectorDef("x", "X (Twitter)", "Posts, DMs, spaces", ConnectorIcons.X, ConnectorKind.REMOTE, "X Developer → OAuth 2.0 → Token", 0xFF000000.toInt(), readOnly = true),
+        ConnectorDef("spotify", "Spotify", "Playlists, playback, library", ConnectorIcons.SPOTIFY, ConnectorKind.REMOTE, "Spotify Developer → OAuth → Token", 0xFF1DB954.toInt(), readOnly = true),
+    )
 
     val mcpConnectors = servers.map { s ->
         ConnectorDef(
@@ -97,10 +97,11 @@ internal fun ConnectorsSection(container: AppContainer) {
 
     val allConnectors = (popularConnectors + mcpConnectors)
         .filter { connector ->
-            if (query.isNotBlank()) {
+            if (query.isBlank()) true
+            else {
                 val q = query.lowercase()
-                !connector.name.lowercase().contains(q) && !connector.detail.lowercase().contains(q)
-            } else true
+                connector.name.lowercase().contains(q) || connector.detail.lowercase().contains(q)
+            }
         }
         .filter { connector ->
             when (filter) {
@@ -148,7 +149,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                     placeholder = { Text(stringResource(R.string.connectors_search_placeholder)) },
                     trailingIcon = {
                         if (query.isNotBlank()) {
-                            androidx.compose.material3.IconButton(onClick = { query = "" }) {
+                            IconButton(onClick = { query = "" }) {
                                 Icon(
                                     imageVector = androidx.compose.material.icons.Icons.Rounded.Close,
                                     contentDescription = "Clear"
@@ -205,8 +206,8 @@ internal fun ConnectorsSection(container: AppContainer) {
                             isConnected = connector.isConnected(settings, mcpManager),
                             isReadOnly = connector.kind != ConnectorKind.NATIVE || connector.readOnly,
                             onToggle = { connect ->
-                                if (connect) connector.connect(scope, uiContext, mcpManager, settings, container)
-                                else connector.disconnect(scope, mcpManager, settings)
+                                if (connect) connector.connect(scope, mcpManager, container)
+                                else connector.disconnect(scope, mcpManager)
                             },
                             onDetail = { expandedMap[connector.id] = !(expandedMap[connector.id] ?: false) },
                             expandedValue = expandedMap[connector.id] ?: false
@@ -332,7 +333,9 @@ private fun ConnectorRow(
                             modifier = Modifier.weight(1f, fill = false)
                         )
                         if (isConnected) {
-                            if (!isReadOnly) LiveIndicator(color = MaterialTheme.colorScheme.tertiary)
+                            if (!isReadOnly) {
+                                LiveIndicator(color = MaterialTheme.colorScheme.tertiary)
+                            }
                             Text(statusText, style = MaterialTheme.typography.labelSmall, color = statusColor)
                         }
                     }
@@ -374,7 +377,7 @@ private fun ConnectorRow(
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
-                                    text = uiContext.getString(R.string.connectors_mcp_tools_count, status.toolCount),
+                                    text = stringResource(R.string.connectors_mcp_tools_count, status.toolCount),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -427,29 +430,25 @@ data class ConnectorDef(
     val mcpConfig: McpServerConfig? = null,
     var status: McpServerStatus? = null,
 ) {
-    enum class ConnectorKind { NATIVE, LOCAL, REMOTE }
-
     fun isConnected(settings: AppSettings, mcpManager: McpManager): Boolean = when {
         kind == ConnectorKind.NATIVE -> autoConnect || id == "github"
         else -> mcpConfig?.enabled == true && mcpManager.statusFor(mcpConfig!!.name)?.state == "connected"
     }
 
-    fun connect(scope: CoroutineScope, context: Context, mcpManager: McpManager, settings: AppSettings, container: AppContainer) {
+    fun connect(scope: CoroutineScope, mcpManager: McpManager, container: AppContainer) {
         when (kind) {
             ConnectorKind.NATIVE -> {
-                if (id == "github") { /* GitHub handled elsewhere */ }
-                if (id == "telegram") scope.launch(Dispatchers.IO) { container.telegram.startSetup() }
+                if (id == "telegram") {
+                    // Telegram pairing lives in its own settings page.
+                }
             }
             else -> mcpConfig?.let {
-                scope.launch(Dispatchers.IO) {
-                    mcpManager.setServerEnabled(it.name, true)
-                    mcpManager.connect(it.name)
-                }
+                scope.launch(Dispatchers.IO) { mcpManager.addServer(it) }
             }
         }
     }
 
-    fun disconnect(scope: CoroutineScope, mcpManager: McpManager, settings: AppSettings) {
+    fun disconnect(scope: CoroutineScope, mcpManager: McpManager) {
         when (kind) {
             ConnectorKind.NATIVE -> { /* handled elsewhere */ }
             else -> mcpConfig?.let {

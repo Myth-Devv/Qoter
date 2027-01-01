@@ -9,14 +9,14 @@
 No PC needed. No root needed.
 
 <p>
-  <a href="https://github.com/Myth-Devv/aetheria/releases/latest"><img src=".github/assets/download-from-github.png" alt="Download from GitHub" height="54"></a>
+  <a href="https://github.com/Myth-Devv/Qoter/releases/latest"><img src=".github/assets/download-from-github.png" alt="Download from GitHub" height="54"></a>
   <a href="https://play.google.com/store/apps/details?id=com.androidharness.app"><img src=".github/assets/google-play.png" alt="Get it on Google Play" height="54"></a>
   <a href="https://buymeacoffee.com/sanuj7"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="54"></a>
   <a href="https://discord.gg/NdC5K3XeWF"><img src=".github/assets/join-discord.png" alt="Join our Discord" height="54"></a>
 </p>
 
-[![Debug build](https://github.com/Myth-Devv/aetheria/actions/workflows/nightly.yml/badge.svg)](https://github.com/Myth-Devv/aetheria/actions/workflows/nightly.yml)
-[![Version](https://img.shields.io/badge/version-1.0.0-blue)](https://github.com/Myth-Devv/aetheria/releases/latest)
+[![Debug build](https://github.com/Myth-Devv/Qoter/actions/workflows/nightly.yml/badge.svg)](https://github.com/Myth-Devv/Qoter/actions/workflows/nightly.yml)
+[![Version](https://img.shields.io/badge/version-1.1.0-blue)](https://github.com/Myth-Devv/Qoter/releases/latest)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3ddc84)](https://developer.android.com/about/versions/oreo)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -80,7 +80,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full release notes.
 
 ## Getting started
 
-1. Install the app from [Google Play](https://play.google.com/store/apps/details?id=com.androidharness.app) or [GitHub Releases](https://github.com/Myth-Devv/Qoter/releases/latest), or build it from source.
+1. Install the app from [GitHub Releases](https://github.com/Myth-Devv/Qoter/releases/latest), or build it from source.
 2. Grant file access if you want it. All files access lets the shell and file tools use real paths; without it the app works in its own folder and asks when a task needs your files.
 3. Pick a model. Use the built-in keyless provider, add an API key in Settings, or download a model in Settings → Local models.
 4. Recommended: install [Shizuku](https://github.com/RikkaApps/Shizuku), pair Wireless ADB in Settings → Terminal & device, or install the Linux environment from inside the app. This lets shell commands run with proper permissions. Rooted devices can also turn on direct root there.

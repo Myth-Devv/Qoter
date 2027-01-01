@@ -138,6 +138,7 @@ internal fun CacheUsageFooter(rows: List<UsageEventEntity>, running: Boolean = f
     val total = if (costs.all { it != null }) costs.filterNotNull().sum() else null
     val scheme = MaterialTheme.colorScheme
     val successColor = LocalStatusColors.current.success
+    val cautionColor = MaterialTheme.colorScheme.tertiary
     val hit = indicator.rate != null && indicator.cached > 0
     val missed = indicator.rate != null && indicator.cached == 0L
     val rate = (indicator.rate ?: 0.0).toFloat() / 100f
@@ -146,12 +147,12 @@ internal fun CacheUsageFooter(rows: List<UsageEventEntity>, running: Boolean = f
     LaunchedEffect(rate) { ring.animateTo(rate, spring(dampingRatio = 0.7f, stiffness = 120f)) }
     val container by animateColorAsState(when {
         expanded -> scheme.secondaryContainer
-        missed -> scheme.errorContainer.copy(alpha = 0.6f)
+        missed -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f)
         else -> scheme.surfaceContainerHigh
     }, spring(stiffness = 500f), label = "Cache pill color")
     val onContainer = when {
         expanded -> scheme.onSecondaryContainer
-        missed -> scheme.onErrorContainer
+        missed -> MaterialTheme.colorScheme.onTertiaryContainer
         else -> scheme.onSurfaceVariant
     }
     val chevron by animateFloatAsState(if (expanded) 180f else 0f, spring(dampingRatio = 0.55f, stiffness = 500f), label = "Cache chevron")
@@ -186,7 +187,7 @@ internal fun CacheUsageFooter(rows: List<UsageEventEntity>, running: Boolean = f
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                if (indicator.rate != null) CacheRing({ ring.value }, if (hit) successColor else scheme.error, scheme.outlineVariant.copy(alpha = .5f),
+                if (indicator.rate != null) CacheRing({ ring.value }, if (hit) successColor else cautionColor, scheme.outlineVariant.copy(alpha = .5f),
                     hit, Modifier.size(20.dp).semantics {
                         contentDescription = uiContext.getString(if (hit) R.string.ui_cache_hit else R.string.ui_cache_missed)
                     })
@@ -234,7 +235,7 @@ internal fun CacheUsageFooter(rows: List<UsageEventEntity>, running: Boolean = f
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(if (summary.rate == null) "–" else cachePercentage(summary.cached, summary.input) + "%",
                             style = MaterialTheme.typography.headlineMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                            color = if (summary.cached > 0) successColor else scheme.error)
+                            color = if (summary.cached > 0) successColor else cautionColor)
                         Text(uiContext.getString(R.string.ui_of_input_tokens_served_from_cache, (summary.cached).toString(), (summary.input).toString()),
                             style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 5.dp))
                     }
@@ -242,7 +243,7 @@ internal fun CacheUsageFooter(rows: List<UsageEventEntity>, running: Boolean = f
                     val target = ((summary.rate ?: 0.0) / 100.0).toFloat()
                     LaunchedEffect(target) { meter.animateTo(target, spring(dampingRatio = 0.75f, stiffness = 90f)) }
                     com.androidharness.app.ui.common.AppLinearProgressIndicator(progress = { meter.value }, modifier = Modifier.fillMaxWidth(),
-                        color = if (summary.cached > 0) successColor else scheme.error, trackColor = scheme.surfaceContainerHighest)
+                        color = if (summary.cached > 0) successColor else cautionColor, trackColor = scheme.surfaceContainerHighest)
                     if (running) Text(uiContext.getString(R.string.ui_last_completed_request, (indicator.label).toString()),
                         style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
                     val costLabel = if (summary.cached > 0) uiContext.getString(R.string.ui_cache_hit_cost_this_turn) else uiContext.getString(R.string.ui_input_cost_this_turn)
@@ -318,7 +319,7 @@ private fun CacheRequestRow(index: Int, row: UsageEventEntity, success: androidx
         }
         Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(scheme.surfaceContainerHighest)) {
             if (valid) Box(Modifier.fillMaxHeight().fillMaxWidth(fill.value.coerceIn(0f, 1f)).clip(CircleShape)
-                .background(if (row.cachedTokens > 0) success else scheme.error))
+                .background(if (row.cachedTokens > 0) success else MaterialTheme.colorScheme.tertiary))
         }
     }
 }

@@ -71,11 +71,12 @@ jobs:
           echo "name=${NAME}" >> "$GITHUB_OUTPUT"
 
 
-      - name: Create GitHub Release with APK
+      - name: Attach APK to v1.0-release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "v1.0-release" "dist/${NAME}" --title "Qoter v1.0" --notes "First APK for testing. Debug build." --latest || true
+          gh release upload v1.0-release "dist/Qoter-*.apk" --clobber || true
+          gh release upload v1.0-release "dist/AndroidHarness-*.apk" --clobber || true
 
       - name: Publish matching optional GPU packages
         env:

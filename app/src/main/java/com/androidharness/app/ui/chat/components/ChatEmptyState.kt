@@ -95,7 +95,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.rememberCoroutineScope
-import com.androidharness.app.ui.common.HarnessLogoMorph
 import com.androidharness.app.ui.common.LogoMorph
 import kotlinx.coroutines.launch
 
@@ -316,11 +315,10 @@ private fun ChatHeroMark(icon: ImageVector?, morph: LogoMorph, visible: Boolean)
             // Counter-rotate so the glyph stays upright while the cookie turns.
             val upright = Modifier.graphicsLayer { rotationZ = -(spin + turn.value) }
             if (current == null) {
-                HarnessLogoMorph(
-                    morph = morph,
-                    color = scheme.onPrimaryContainer,
-                    progress = { progress.value },
-                    modifier = Modifier.size(40.dp).then(upright),
+                Image(
+                    painterResource(R.drawable.ic_launcher_foreground),
+                    contentDescription = null,
+                    modifier = Modifier.size(40.dp).then(upright)
                 )
             } else {
                 Icon(current, null, Modifier.size(36.dp).then(upright), tint = scheme.onPrimaryContainer)

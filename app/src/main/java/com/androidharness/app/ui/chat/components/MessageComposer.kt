@@ -217,7 +217,7 @@ private fun CompactComposerDock(
             )
             IconButton(onClick = onScrollToBottom) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowDown,
+                    imageVector = KeyboardArrowDown,
                     contentDescription = uiContext.getString(R.string.ui_scroll_to_bottom),
                     modifier = Modifier.size(22.dp),
                     tint = scheme.onSurfaceVariant,

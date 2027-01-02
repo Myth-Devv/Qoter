@@ -141,14 +141,14 @@ internal fun AccessMenu(
                                 icon = Icons.Outlined.Shield,
                                 title = stringResource(R.string.access_permission),
                                 subtitle = permissionMode.label,
-                                trailing = { Icon(Icons.Filled.KeyboardArrowRight, null) },
+                                trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
                                 onClick = { submenu = "permission" },
                             )
                             AccessItem(
                                 icon = Icons.Outlined.Psychology,
                                 title = stringResource(R.string.access_thinking),
                                 subtitle = thinkingLevel.label,
-                                trailing = { Icon(Icons.Filled.KeyboardArrowRight, null) },
+                                trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
                                 onClick = { submenu = "thinking" },
                             )
                         }
@@ -351,7 +351,7 @@ private fun AccessSubtitle(title: String, onBack: () -> Unit) {
                 .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Filled.ArrowBack, null, modifier = Modifier.size(18.dp))
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, modifier = Modifier.size(18.dp))
         }
         Text(
             text = title,

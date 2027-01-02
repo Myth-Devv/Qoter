@@ -150,6 +150,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.painterResource
 import com.androidharness.app.R
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.androidharness.app.data.AppSettings
 import com.androidharness.app.ui.chat.GroqRecordState
@@ -1045,6 +1046,7 @@ private fun AttachmentPlusButton(
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
+            offset = DpOffset(24.dp, 8.dp),
         ) {
             DropdownMenuItem(
                 text = { Text(uiContext.getString(R.string.ui_photo_or_image)) },
@@ -1155,6 +1157,7 @@ private fun ComposerLeadingButton(
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
+            offset = DpOffset(24.dp, 8.dp),
         ) {
             if (contextRing != null) {
                 DropdownMenuItem(

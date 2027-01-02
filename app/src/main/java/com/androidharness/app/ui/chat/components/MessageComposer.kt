@@ -91,6 +91,9 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AltRoute
 import androidx.compose.material.icons.rounded.HourglassTop
@@ -106,6 +109,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.SmartToy
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -1252,7 +1257,7 @@ private fun ComposerLeadingButton(
 
     Row(
         modifier = Modifier
-            .animateContentSize(animationSpec = expressiveSpatialSpec(), label = "accessTray")
+            .animateContentSize(animationSpec = expressiveSpatialSpec())
             .clip(RoundedCornerShape(22.dp))
             .background(if (expanded) scheme.surfaceContainerHigh else Color.Transparent),
         verticalAlignment = Alignment.CenterVertically,

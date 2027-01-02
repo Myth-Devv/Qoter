@@ -216,7 +216,7 @@ private fun CompactComposerDock(
             )
             IconButton(onClick = onScrollToBottom) {
                 Icon(
-                    imageVector = Icons.Filled.ArrowDown,
+                    imageVector = Icons.Filled.ArrowDropDown,
                     contentDescription = uiContext.getString(R.string.ui_scroll_to_bottom),
                     modifier = Modifier.size(22.dp),
                     tint = scheme.onSurfaceVariant,

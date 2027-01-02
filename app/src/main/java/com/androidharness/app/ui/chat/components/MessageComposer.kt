@@ -99,7 +99,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import com.androidharness.app.ui.theme.HarnessGlassSurface as Surface
@@ -364,28 +364,40 @@ internal fun MessageComposer(
                 },
             )
         } else {
-            ComposerLeadingButton(
-                onPickImage = onAttachImage,
-                onPickFile = onAttachFile,
-                onSchedule = onSchedule,
-                scheduleUnavailableReason = scheduleUnavailableReason,
-                onLiveMode = onLiveMode,
-                modelLabel = modelLabel,
-                onPickModel = onPickModel,
-                permissionMode = permissionMode,
-                onSetPermission = onSetPermission,
-                thinkingLevel = thinkingLevel,
-                thinkingLevels = thinkingLevels,
-                onSetThinking = onSetThinking,
-                onCustomizeThinking = onCustomizeThinking,
-                onOpenGitHub = onOpenGitHub,
-                onOpenDirectory = onOpenDirectory,
-                autoSendEnabled = autoSendEnabled,
-                autoSendShowInPlus = autoSendShowInPlus,
-                onToggleAutoSend = onToggleAutoSend,
-                size = actionSize,
-                contextRing = if (chatOnly) null else contextRing,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AttachmentPlusButton(
+                    onPickImage = onAttachImage,
+                    onPickFile = onAttachFile,
+                    onSchedule = onSchedule,
+                    scheduleUnavailableReason = scheduleUnavailableReason,
+                    onToggleAutoSend = onToggleAutoSend,
+                    autoSendEnabled = autoSendEnabled,
+                    autoSendShowInPlus = autoSendShowInPlus,
+                    size = (actionSize - 6.dp).coerceIn(36.dp, 44.dp),
+                )
+                ComposerLeadingButton(
+                    onPickImage = onAttachImage,
+                    onPickFile = onAttachFile,
+                    onSchedule = onSchedule,
+                    scheduleUnavailableReason = scheduleUnavailableReason,
+                    onLiveMode = onLiveMode,
+                    modelLabel = modelLabel,
+                    onPickModel = onPickModel,
+                    permissionMode = permissionMode,
+                    onSetPermission = onSetPermission,
+                    thinkingLevel = thinkingLevel,
+                    thinkingLevels = thinkingLevels,
+                    onSetThinking = onSetThinking,
+                    onCustomizeThinking = onCustomizeThinking,
+                    onOpenGitHub = onOpenGitHub,
+                    onOpenDirectory = onOpenDirectory,
+                    autoSendEnabled = autoSendEnabled,
+                    autoSendShowInPlus = autoSendShowInPlus,
+                    onToggleAutoSend = onToggleAutoSend,
+                    size = actionSize,
+                    contextRing = if (chatOnly) null else contextRing,
+                )
+            }
         }
 
     }
@@ -1001,6 +1013,95 @@ private fun HuliaMicButton(
 // ---------------------------------------------------------------------------
 
 @Composable
+private fun AttachmentPlusButton(
+    onPickImage: () -> Unit,
+    onPickFile: () -> Unit,
+    onSchedule: (() -> Unit)?,
+    scheduleUnavailableReason: String?,
+    onToggleAutoSend: (() -> Unit)? = null,
+    autoSendEnabled: Boolean = false,
+    autoSendShowInPlus: Boolean = true,
+    size: Dp = 40.dp,
+) {
+    val uiContext = androidx.compose.ui.platform.LocalContext.current
+    var expanded by remember { mutableStateOf(false) }
+
+    Box {
+        ExpressiveIconButton(
+            onClick = { expanded = true },
+            glassDecoration = false,
+            modifier = Modifier
+                .size(size)
+                .semantics { contentDescription = uiContext.getString(R.string.ui_message_actions) },
+            shape = CircleShape,
+            colors = IconButtonDefaults.iconButtonColors(
+                containerColor = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            ),
+        ) {
+            Icon(Icons.Filled.Add, null, Modifier.size(size * 0.46f))
+        }
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+        ) {
+            DropdownMenuItem(
+                text = { Text(uiContext.getString(R.string.ui_photo_or_image)) },
+                onClick = {
+                    expanded = false
+                    onPickImage()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(uiContext.getString(R.string.ui_files)) },
+                onClick = {
+                    expanded = false
+                    onPickFile()
+                },
+            )
+            if (onSchedule != null) {
+                androidx.compose.material3.HorizontalDivider()
+                DropdownMenuItem(
+                    text = { Text(uiContext.getString(R.string.ui_schedule_message)) },
+                    enabled = scheduleUnavailableReason == null,
+                    onClick = {
+                        expanded = false
+                        onSchedule()
+                    },
+                )
+            }
+            if (onToggleAutoSend != null && autoSendShowInPlus) {
+                androidx.compose.material3.HorizontalDivider()
+                DropdownMenuItem(
+                    text = {
+                        androidx.compose.foundation.layout.Column {
+                            Text(uiContext.getString(R.string.settings_voice_auto_send))
+                            Text(
+                                uiContext.getString(R.string.settings_voice_auto_send_desc),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    },
+                    trailingIcon = {
+                        Text(
+                            text = if (autoSendEnabled) "ON" else "OFF",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (autoSendEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
+                    onClick = {
+                        expanded = false
+                        onToggleAutoSend()
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun ComposerLeadingButton(
     onPickImage: () -> Unit,
     onPickFile: () -> Unit,
@@ -1027,6 +1128,8 @@ private fun ComposerLeadingButton(
     val haptics = LocalHapticFeedback.current
     var expanded by remember { mutableStateOf(false) }
     var contextOpen by remember { mutableStateOf(false) }
+    val scheme = MaterialTheme.colorScheme
+    val iconColor = if (expanded) scheme.onSurface else scheme.onSurfaceVariant
 
     Box {
         if (contextRing != null) ContextRingPlusButton(
@@ -1042,11 +1145,11 @@ private fun ComposerLeadingButton(
                 .semantics { contentDescription = uiContext.getString(R.string.ui_message_actions) },
             shape = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) CircleShape else RoundedCornerShape(17.dp),
             colors = IconButtonDefaults.iconButtonColors(
-                containerColor = if (expanded) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-                contentColor = if (expanded) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                containerColor = if (expanded) scheme.surface else Color.Transparent,
+                contentColor = iconColor,
             ),
         ) {
-            Icon(Icons.Filled.MoreHoriz, null, Modifier.size(18.dp))
+            NineDotsIcon(color = iconColor, expanded = expanded, size = 18.dp)
         }
 
         DropdownMenu(
@@ -1169,7 +1272,7 @@ private fun ContextRingPlusButton(
                 },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Filled.MoreHoriz, null, Modifier.size(18.dp), tint = glyph)
+            NineDotsIcon(color = glyph, expanded = active, size = 18.dp)
         }
     }
 }

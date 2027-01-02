@@ -23,7 +23,7 @@
     <string name="tip_memory_off">Turn on memory so Qoter remembers your preferences and decisions across chats.</string>
     <string name="tip_memory_on">Memory is on. You can review or delete what Qoter remembers at any time.</string>
     <string name="tip_thinking">Tap the thinking level in the header to trade speed for deeper reasoning.</string>
-    <string name="tip_glass">Try Harness Glass for translucent, layered surfaces across the app.</string>
+    <string name="tip_glass">Try Qoter Glass for translucent, layered surfaces across the app.</string>
     <string name="tip_compact">Running low on context? Type /compact to summarize the conversation and keep going.</string>
     <string name="tip_search_depth">Set how much web research a reply does from the header, from Instant to Max research.</string>
     <string name="tip_notifications">Turn on notifications to know when a long task finishes.</string>

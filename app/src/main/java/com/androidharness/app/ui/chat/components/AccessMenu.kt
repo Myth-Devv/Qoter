@@ -4,19 +4,20 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -79,7 +80,7 @@ internal fun AccessMenu(
 ) {
     val scheme = MaterialTheme.colorScheme
     var submenu by remember { mutableStateOf<String?>(null) }
-    val pagerState = rememberPagerState(pageCount = { 2 })
+    val scrollState = rememberScrollState()
 
     Column(
         modifier = Modifier
@@ -120,62 +121,64 @@ internal fun AccessMenu(
             )
 
             else -> {
-                HorizontalPager(
-                    state = pagerState,
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(214.dp),
-                ) { page ->
-                    if (page == 0) {
-                        Column(
-                            modifier = Modifier.fillMaxSize(),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            AccessItem(
-                                icon = Icons.Filled.SmartToy,
-                                title = stringResource(R.string.ui_model),
-                                subtitle = modelLabel,
-                                onClick = onPickModel,
-                            )
-                            AccessItem(
-                                icon = Icons.Outlined.Shield,
-                                title = stringResource(R.string.access_permission),
-                                subtitle = permissionMode.label,
-                                trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
-                                onClick = { submenu = "permission" },
-                            )
-                            AccessItem(
-                                icon = Icons.Outlined.Psychology,
-                                title = stringResource(R.string.access_thinking),
-                                subtitle = thinkingLevel.label,
-                                trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
-                                onClick = { submenu = "thinking" },
-                            )
-                        }
-                    } else {
-                        Column(
-                            modifier = Modifier.fillMaxSize(),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            AccessItem(
-                                icon = Icons.Filled.Code,
-                                title = stringResource(R.string.ui_open_github),
-                                subtitle = stringResource(R.string.ui_workspace_files),
-                                onClick = onOpenGitHub,
-                            )
-                            AccessItem(
-                                icon = Icons.Outlined.Folder,
-                                title = stringResource(R.string.ui_workspace_files),
-                                subtitle = stringResource(R.string.ui_workspace_files),
-                                onClick = onOpenDirectory,
-                            )
-                            AccessItem(
-                                icon = Icons.Filled.Bolt,
-                                title = stringResource(R.string.live_title),
-                                subtitle = stringResource(R.string.live_experimental),
-                                onClick = onLiveMode,
-                            )
-                        }
+                        .height(214.dp)
+                        .horizontalScroll(scrollState),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .width(280.dp)
+                            .fillMaxHeight(),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        AccessItem(
+                            icon = Icons.Filled.SmartToy,
+                            title = stringResource(R.string.ui_model),
+                            subtitle = modelLabel,
+                            onClick = onPickModel,
+                        )
+                        AccessItem(
+                            icon = Icons.Outlined.Shield,
+                            title = stringResource(R.string.access_permission),
+                            subtitle = permissionMode.label,
+                            trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
+                            onClick = { submenu = "permission" },
+                        )
+                        AccessItem(
+                            icon = Icons.Outlined.Psychology,
+                            title = stringResource(R.string.access_thinking),
+                            subtitle = thinkingLevel.label,
+                            trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
+                            onClick = { submenu = "thinking" },
+                        )
+                    }
+                    Spacer(Modifier.width(4.dp))
+                    Column(
+                        modifier = Modifier
+                            .width(280.dp)
+                            .fillMaxHeight(),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        AccessItem(
+                            icon = Icons.Filled.Code,
+                            title = stringResource(R.string.ui_open_github),
+                            subtitle = stringResource(R.string.ui_workspace_files),
+                            onClick = onOpenGitHub,
+                        )
+                        AccessItem(
+                            icon = Icons.Outlined.Folder,
+                            title = stringResource(R.string.ui_workspace_files),
+                            subtitle = stringResource(R.string.ui_workspace_files),
+                            onClick = onOpenDirectory,
+                        )
+                        AccessItem(
+                            icon = Icons.Filled.Bolt,
+                            title = stringResource(R.string.live_title),
+                            subtitle = stringResource(R.string.live_experimental),
+                            onClick = onLiveMode,
+                        )
                     }
                 }
 
@@ -186,7 +189,7 @@ internal fun AccessMenu(
                     horizontalArrangement = Arrangement.Center,
                 ) {
                     repeat(2) { index ->
-                        val active = pagerState.currentPage == index
+                        val active = if (index == 0) scrollState.value == 0 else scrollState.value > 100
                         Box(
                             modifier = Modifier
                                 .padding(horizontal = 3.dp)
@@ -202,23 +205,11 @@ internal fun AccessMenu(
 
                 HorizontalDivider()
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    AccessFooter(
-                        icon = Icons.Filled.Image,
-                        title = stringResource(R.string.ui_photo_or_image),
-                        onClick = onPickImage,
-                        modifier = Modifier.weight(1f),
-                    )
-                    AccessFooter(
-                        icon = Icons.Outlined.Description,
-                        title = stringResource(R.string.ui_files),
-                        onClick = onPickFile,
-                        modifier = Modifier.weight(1f),
-                    )
-                    if (onSchedule != null) {
+                if (onSchedule != null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
                         AccessFooter(
                             icon = Icons.Outlined.AccessTime,
                             title = stringResource(R.string.ui_schedule_message),

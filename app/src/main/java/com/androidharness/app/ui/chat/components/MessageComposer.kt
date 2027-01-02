@@ -214,12 +214,16 @@ private fun CompactComposerDock(
                 scheduleUnavailableReason = scheduleUnavailableReason,
                 size = 44.dp,
             )
-            IconButton(onClick = onScrollToBottom) {
-                Icon(
-                    imageVector = Icons.Filled.ArrowDropDown,
-                    contentDescription = uiContext.getString(R.string.ui_scroll_to_bottom),
-                    modifier = Modifier.size(22.dp),
-                    tint = scheme.onSurfaceVariant,
+            IconButton(
+                onClick = onScrollToBottom,
+                modifier = Modifier.semantics {
+                    contentDescription = uiContext.getString(R.string.ui_scroll_to_bottom)
+                },
+            ) {
+                Text(
+                    text = "↓",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = scheme.onSurfaceVariant,
                 )
             }
             IconButton(onClick = onExpandComposer) {

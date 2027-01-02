@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -140,14 +141,14 @@ internal fun AccessMenu(
                                 icon = Icons.Outlined.Shield,
                                 title = stringResource(R.string.access_permission),
                                 subtitle = permissionMode.label,
-                                trailing = { Icon(KeyboardArrowRight, null) },
+                                trailing = { Icon(Icons.Filled.KeyboardArrowRight, null) },
                                 onClick = { submenu = "permission" },
                             )
                             AccessItem(
                                 icon = Icons.Outlined.Psychology,
                                 title = stringResource(R.string.access_thinking),
                                 subtitle = thinkingLevel.label,
-                                trailing = { Icon(KeyboardArrowRight, null) },
+                                trailing = { Icon(Icons.Filled.KeyboardArrowRight, null) },
                                 onClick = { submenu = "thinking" },
                             )
                         }
@@ -333,10 +334,9 @@ private fun ThinkingPage(
             }
         }
         HorizontalDivider()
-        TextButton(
-                text = stringResource(R.string.ui_reasoning_levels),
-                onClick = onCustomize,
-            )
+        TextButton(onClick = onCustomize) {
+                Text(stringResource(R.string.ui_reasoning_levels))
+            }
     }
 }
 
@@ -351,7 +351,7 @@ private fun AccessSubtitle(title: String, onBack: () -> Unit) {
                 .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(KeyboardArrowLeft, null, modifier = Modifier.size(18.dp))
+            Icon(Icons.Filled.ArrowBack, null, modifier = Modifier.size(18.dp))
         }
         Text(
             text = title,

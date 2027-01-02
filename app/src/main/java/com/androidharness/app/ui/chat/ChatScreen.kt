@@ -3009,7 +3009,7 @@ private fun ChatScreenContent(
                     onAttachFile = { fileLauncher.launch("*/*") },
                     onLiveMode = startLive,
                     modelLabel = com.androidharness.app.core.ChatExperience.modelLabel(state.effectiveModel)
-                        ?: currentProvider?.model.orEmpty(),
+                        ?: state.effectiveModel.orEmpty(),
                     onPickModel = { activeModelPickerTarget = state.modelSelectionTarget },
                     permissionMode = state.permissionMode,
                     onSetPermission = viewModel::setPermissionMode,

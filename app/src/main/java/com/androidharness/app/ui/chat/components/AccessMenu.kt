@@ -1,6 +1,8 @@
 package com.androidharness.app.ui.chat.components
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -48,7 +50,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.androidharness.app.R
@@ -90,12 +95,6 @@ internal fun AccessMenu(
             .background(scheme.surfaceContainerHigh.copy(alpha = 0.98f))
             .border(1.dp, scheme.outlineVariant.copy(alpha = 0.55f), RoundedCornerShape(24.dp)),
     ) {
-        Text(
-            text = stringResource(R.string.ui_message_actions),
-            style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp),
-        )
-
         when (submenu) {
             "permission" -> PermissionPage(
                 selected = permissionMode,
@@ -133,117 +132,46 @@ internal fun AccessMenu(
                             .fillMaxHeight(),
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
-                        AccessItem(
-                            icon = Icons.Filled.SmartToy,
-                            title = stringResource(R.string.ui_model),
-                            subtitle = modelLabel,
-                            onClick = onPickModel,
-                        )
-                        AccessItem(
-                            icon = Icons.Outlined.Shield,
-                            title = stringResource(R.string.access_permission),
-                            subtitle = permissionMode.label,
-                            trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
-                            onClick = { submenu = "permission" },
-                        )
-                        AccessItem(
-                            icon = Icons.Outlined.Psychology,
-                            title = stringResource(R.string.access_thinking),
-                            subtitle = thinkingLevel.label,
-                            trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
-                            onClick = { submenu = "thinking" },
-                        )
-                    }
-                    Spacer(Modifier.width(4.dp))
-                    Column(
-                        modifier = Modifier
-                            .width(280.dp)
-                            .fillMaxHeight(),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        AccessItem(
-                            icon = Icons.Filled.Code,
-                            title = stringResource(R.string.ui_open_github),
-                            subtitle = stringResource(R.string.ui_workspace_files),
-                            onClick = onOpenGitHub,
-                        )
-                        AccessItem(
-                            icon = Icons.Outlined.Folder,
-                            title = stringResource(R.string.ui_workspace_files),
-                            subtitle = stringResource(R.string.ui_workspace_files),
-                            onClick = onOpenDirectory,
-                        )
-                        AccessItem(
-                            icon = Icons.Filled.Bolt,
-                            title = stringResource(R.string.live_title),
-                            subtitle = stringResource(R.string.live_experimental),
-                            onClick = onLiveMode,
-                        )
-                    }
+                        IconAccessItem(
+                        icon = Icons.Filled.SmartToy,
+                        label = stringResource(R.string.ui_model),
+                        onClick = onPickModel,
+                    )
+                    IconAccessItem(
+                        icon = Icons.Outlined.Shield,
+                        label = stringResource(R.string.access_permission),
+                        onClick = { submenu = "permission" },
+                    )
+                    IconAccessItem(
+                        icon = Icons.Outlined.Psychology,
+                        label = stringResource(R.string.access_thinking),
+                        onClick = { submenu = "thinking" },
+                    )
                 }
-
-                Row(
+                Spacer(Modifier.width(4.dp))
+                Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.Center,
+                        .width(280.dp)
+                        .fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    repeat(2) { index ->
-                        val active = if (index == 0) scrollState.value == 0 else scrollState.value > 100
-                        Box(
-                            modifier = Modifier
-                                .padding(horizontal = 3.dp)
-                                .size(if (active) 18.dp else 6.dp, 6.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (active) scheme.primary
-                                    else scheme.outlineVariant.copy(alpha = 0.75f),
-                                ),
-                        )
-                    }
+                    IconAccessItem(
+                        painter = R.drawable.ic_github,
+                        label = stringResource(R.string.ui_open_github),
+                        onClick = onOpenGitHub,
+                    )
+                    IconAccessItem(
+                        icon = Icons.Outlined.Folder,
+                        label = stringResource(R.string.ui_workspace_files),
+                        onClick = onOpenDirectory,
+                    )
+                    IconAccessItem(
+                        icon = Icons.Filled.Bolt,
+                        label = stringResource(R.string.live_title),
+                        onClick = onLiveMode,
+                    )
                 }
-
-                HorizontalDivider()
-
-                if (onSchedule != null) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        AccessFooter(
-                            icon = Icons.Outlined.AccessTime,
-                            title = stringResource(R.string.ui_schedule_message),
-                            onClick = onSchedule,
-                            modifier = Modifier.weight(1f),
-                            disabled = scheduleUnavailableReason != null,
-                        )
-                    }
-                }
-
-                if (onToggleAutoSend != null && autoSendShowInPlus) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                onToggleAutoSend()
-                            }
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Bolt,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                            tint = if (autoSendEnabled) scheme.primary else scheme.onSurfaceVariant,
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        Text(
-                            text = stringResource(R.string.settings_voice_auto_send),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (autoSendEnabled) scheme.primary else scheme.onSurface,
-                        )
-                    }
-                }
+            }
             }
         }
     }
@@ -349,6 +277,37 @@ private fun AccessSubtitle(title: String, onBack: () -> Unit) {
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.padding(start = 10.dp),
         )
+    }
+}
+
+@Composable
+private fun IconAccessItem(
+    painter: Int? = null,
+    icon: ImageVector? = null,
+    label: String,
+    onClick: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Box(
+        modifier = Modifier
+            .size(56.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = label }
+            .background(scheme.primary.copy(alpha = 0.10f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (painter != null) {
+            Image(
+                painter = painterResource(painter),
+                contentDescription = null,
+                modifier = Modifier.size(26.dp),
+            )
+        } else {
+            icon?.let {
+                Icon(it, null, modifier = Modifier.size(26.dp), tint = scheme.primary)
+            }
+        }
     }
 }
 

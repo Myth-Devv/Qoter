@@ -88,7 +88,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.text.TextRange
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.AccessTime
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AltRoute
 import androidx.compose.material.icons.rounded.HourglassTop
@@ -100,6 +101,8 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import com.androidharness.app.ui.theme.HarnessGlassSurface as Surface
@@ -1050,6 +1053,7 @@ private fun AttachmentPlusButton(
         ) {
             DropdownMenuItem(
                 text = { Text(uiContext.getString(R.string.ui_photo_or_image)) },
+                leadingIcon = { Icon(Icons.Filled.Image, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                 onClick = {
                     expanded = false
                     onPickImage()
@@ -1057,6 +1061,7 @@ private fun AttachmentPlusButton(
             )
             DropdownMenuItem(
                 text = { Text(uiContext.getString(R.string.ui_files)) },
+                leadingIcon = { Icon(Icons.Outlined.Description, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                 onClick = {
                     expanded = false
                     onPickFile()
@@ -1066,6 +1071,7 @@ private fun AttachmentPlusButton(
                 androidx.compose.material3.HorizontalDivider()
                 DropdownMenuItem(
                     text = { Text(uiContext.getString(R.string.ui_schedule_message)) },
+                    leadingIcon = { Icon(Icons.Outlined.AccessTime, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                     enabled = scheduleUnavailableReason == null,
                     onClick = {
                         expanded = false
@@ -1086,6 +1092,7 @@ private fun AttachmentPlusButton(
                             )
                         }
                     },
+                    leadingIcon = { Icon(Icons.Filled.Bolt, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                     trailingIcon = {
                         Text(
                             text = if (autoSendEnabled) "ON" else "OFF",

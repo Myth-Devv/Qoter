@@ -88,7 +88,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.text.TextRange
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.Icons
@@ -217,7 +216,7 @@ private fun CompactComposerDock(
             )
             IconButton(onClick = onScrollToBottom) {
                 Icon(
-                    imageVector = KeyboardArrowDown,
+                    imageVector = Icons.Filled.KeyboardArrowDown,
                     contentDescription = uiContext.getString(R.string.ui_scroll_to_bottom),
                     modifier = Modifier.size(22.dp),
                     tint = scheme.onSurfaceVariant,

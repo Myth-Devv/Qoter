@@ -45,6 +45,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -98,8 +99,10 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Image
@@ -1241,94 +1244,119 @@ private fun ComposerLeadingButton(
     val haptics = LocalHapticFeedback.current
     var expanded by remember { mutableStateOf(false) }
     var contextOpen by remember { mutableStateOf(false) }
+    var row by remember { mutableIntStateOf(0) }
+    var showPermission by remember { mutableStateOf(false) }
+    var showThinking by remember { mutableStateOf(false) }
     val scheme = MaterialTheme.colorScheme
     val iconColor = if (expanded) scheme.onSurface else scheme.onSurfaceVariant
 
-    Box {
-        if (contextRing != null) ContextRingPlusButton(
-            meter = contextRing.meter,
-            active = expanded || contextOpen,
-            size = size,
-            onClick = { haptics.performHapticFeedback(HapticFeedbackType.Confirm); expanded = true },
-            onLongClick = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); contextOpen = true },
-        ) else ExpressiveIconButton(
-            onClick = { haptics.performHapticFeedback(HapticFeedbackType.Confirm); expanded = true },
-            glassDecoration = false,
-            modifier = Modifier.size(size)
-                .semantics { contentDescription = uiContext.getString(R.string.ui_message_actions) },
-            shape = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) CircleShape else RoundedCornerShape(17.dp),
-            colors = IconButtonDefaults.iconButtonColors(
-                containerColor = if (expanded) scheme.surface else Color.Transparent,
-                contentColor = iconColor,
-            ),
-        ) {
-            NineDotsIcon(color = iconColor, expanded = expanded, size = 22.dp)
+    Row(
+        modifier = Modifier
+            .animateContentSize(animationSpec = expressiveSpatialSpec(), label = "accessTray")
+            .clip(RoundedCornerShape(22.dp))
+            .background(if (expanded) scheme.surfaceContainerHigh else Color.Transparent),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (contextRing != null) {
+            ContextRingPlusButton(
+                meter = contextRing.meter,
+                active = expanded || contextOpen,
+                size = size,
+                onClick = { haptics.performHapticFeedback(HapticFeedbackType.Confirm); expanded = true },
+                onLongClick = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); contextOpen = true },
+            )
+        } else {
+            ExpressiveIconButton(
+                onClick = { haptics.performHapticFeedback(HapticFeedbackType.Confirm); expanded = true },
+                glassDecoration = false,
+                modifier = Modifier.size(size)
+                    .semantics { contentDescription = uiContext.getString(R.string.ui_message_actions) },
+                shape = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) CircleShape else RoundedCornerShape(17.dp),
+                colors = IconButtonDefaults.iconButtonColors(
+                    containerColor = if (expanded) scheme.surface else Color.Transparent,
+                    contentColor = iconColor,
+                ),
+            ) {
+                NineDotsIcon(color = iconColor, expanded = expanded, size = 22.dp)
+            }
         }
 
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            offset = DpOffset(24.dp, 8.dp),
-        ) {
-            if (contextRing != null) {
-                DropdownMenuItem(
-                    text = {
-                        Column {
-                            Text(uiContext.getString(R.string.ui_context_and_usage))
-                            Text(contextRing.meter.summary, style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    },
-                    leadingIcon = { ContextRingGlyph(contextRing.meter) },
-                    onClick = { expanded = false; contextOpen = true },
-                    modifier = Modifier.testTag("composer-context-item"),
-                )
-                androidx.compose.material3.HorizontalDivider()
+        if (expanded) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                if (row == 0) {
+                    IconButton(onClick = { expanded = false; onPickModel() }) {
+                        Icon(Icons.Filled.SmartToy, null, Modifier.size(20.dp), tint = iconColor)
+                    }
+                    IconButton(onClick = { showPermission = true }) {
+                        Icon(Icons.Outlined.Shield, null, Modifier.size(20.dp), tint = iconColor)
+                    }
+                    IconButton(onClick = { showThinking = true }) {
+                        Icon(Icons.Outlined.Psychology, null, Modifier.size(20.dp), tint = iconColor)
+                    }
+                } else {
+                    IconButton(onClick = { expanded = false; onOpenGitHub() }) {
+                        Image(painterResource(R.drawable.ic_github), null, Modifier.size(20.dp))
+                    }
+                    IconButton(onClick = { expanded = false; onOpenDirectory() }) {
+                        Icon(Icons.Outlined.Folder, null, Modifier.size(20.dp), tint = iconColor)
+                    }
+                    IconButton(onClick = { expanded = false; onLiveMode?.invoke() }) {
+                        Icon(Icons.Filled.Bolt, null, Modifier.size(20.dp), tint = iconColor)
+                    }
+                }
+                IconButton(onClick = { row = if (row == 0) 1 else 0 }) {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(20.dp), tint = iconColor)
+                }
             }
-            AccessMenu(
-                permissionMode = permissionMode,
-                onSetPermission = {
-                    expanded = false
-                    onSetPermission(it)
-                },
-                thinkingLevel = thinkingLevel,
-                thinkingLevels = thinkingLevels,
-                onSetThinking = {
-                    expanded = false
-                    onSetThinking(it)
-                },
-                onCustomizeThinking = onCustomizeThinking,
-                modelLabel = modelLabel,
-                onPickModel = {
-                    expanded = false
-                    onPickModel()
-                },
-                onOpenGitHub = {
-                    expanded = false
-                    onOpenGitHub()
-                },
-                onOpenDirectory = {
-                    expanded = false
-                    onOpenDirectory()
-                },
-                onLiveMode = { onLiveMode?.invoke() },
-                onPickImage = {
-                    expanded = false
-                    onPickImage()
-                },
-                onPickFile = {
-                    expanded = false
-                    onPickFile()
-                },
-                onSchedule = onSchedule,
-                scheduleUnavailableReason = scheduleUnavailableReason,
-                onToggleAutoSend = onToggleAutoSend,
-                autoSendEnabled = autoSendEnabled,
-                autoSendShowInPlus = autoSendShowInPlus,
-            )
         }
-        contextRing?.popover?.invoke(contextOpen) { contextOpen = false }
     }
+
+    if (showPermission) {
+        AlertDialog(
+            onDismissRequest = { showPermission = false },
+            title = { Text(uiContext.getString(R.string.access_permission)) },
+            text = {
+                Column {
+                    PermissionMode.entries.forEach { mode ->
+                        TextButton(
+                            onClick = { showPermission = false; onSetPermission(mode) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(mode.label) }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showPermission = false }) { Text("OK") } },
+        )
+    }
+
+    if (showThinking) {
+        AlertDialog(
+            onDismissRequest = { showThinking = false },
+            title = { Text(uiContext.getString(R.string.access_thinking)) },
+            text = {
+                Column {
+                    thinkingLevels.forEach { level ->
+                        TextButton(
+                            onClick = { showThinking = false; onSetThinking(level) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(level.label) }
+                    }
+                    onCustomizeThinking?.let {
+                        TextButton(
+                            onClick = { showThinking = false; it() },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(uiContext.getString(R.string.ui_reasoning_levels)) }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showThinking = false }) { Text("OK") } },
+        )
+    }
+
+    contextRing?.popover?.invoke(contextOpen) { contextOpen = false }
 }
 
 /**

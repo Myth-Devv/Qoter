@@ -1118,6 +1118,8 @@
     <string name="ui_resolving">"Resolving…"</string>
     <string name="ui_installs_bash_git_gh_python_3_pip">"Installs bash, git, gh, python 3, pip, node.js and npm into private storage."</string>
     <string name="ui_model">"Model"</string>
+    <string name="ui_scroll_to_bottom">"Scroll to bottom"</string>
+    <string name="ui_show_keyboard">"Show keyboard"</string>
     <string name="access_permission">"Permission"</string>
     <string name="access_thinking">"Thinking"</string>
     <string name="ui_no_provider_connected">"No provider connected"</string>

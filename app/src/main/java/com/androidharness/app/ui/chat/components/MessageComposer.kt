@@ -88,6 +88,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.text.TextRange
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.Icons
@@ -103,6 +104,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import com.androidharness.app.ui.theme.HarnessGlassSurface as Surface
@@ -170,6 +172,88 @@ private val CancelDistance = 92.dp
 /** How far up the finger travels before the recording keeps itself open. */
 private val LockDistance = 68.dp
 
+/** Compact bottom-right dock used while the chat is scrolled up. */
+@Composable
+private fun CompactComposerDock(
+    modifier: Modifier,
+    onPickImage: () -> Unit,
+    onPickFile: () -> Unit,
+    onSchedule: (() -> Unit)?,
+    scheduleUnavailableReason: String?,
+    onScrollToBottom: () -> Unit,
+    onExpandComposer: () -> Unit,
+    canSend: Boolean,
+    onSend: () -> Unit,
+    onStop: () -> Unit,
+    busy: Boolean,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val uiContext = androidx.compose.ui.platform.LocalContext.current
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        contentAlignment = Alignment.BottomEnd,
+    ) {
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(22.dp))
+                .harnessGlassChrome(
+                    scheme.surfaceContainerHigh,
+                    RoundedCornerShape(22.dp),
+                    centerOpacityFloor = 0f,
+                )
+                .border(1.dp, scheme.outlineVariant.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
+                .padding(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            AttachmentPlusButton(
+                onPickImage = onPickImage,
+                onPickFile = onPickFile,
+                onSchedule = onSchedule,
+                scheduleUnavailableReason = scheduleUnavailableReason,
+                size = 44.dp,
+            )
+            IconButton(onClick = onScrollToBottom) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowDown,
+                    contentDescription = uiContext.getString(R.string.ui_scroll_to_bottom),
+                    modifier = Modifier.size(22.dp),
+                    tint = scheme.onSurfaceVariant,
+                )
+            }
+            IconButton(onClick = onExpandComposer) {
+                Icon(
+                    imageVector = Icons.Filled.Keyboard,
+                    contentDescription = uiContext.getString(R.string.ui_show_keyboard),
+                    modifier = Modifier.size(22.dp),
+                    tint = scheme.onSurfaceVariant,
+                )
+            }
+            ExpressiveIconButton(
+                onClick = { if (busy) onStop() else if (canSend) onSend() },
+                enabled = busy || canSend,
+                modifier = Modifier.size(44.dp)
+                    .semantics {
+                        contentDescription = if (busy) uiContext.getString(R.string.settings_action_stop) else uiContext.getString(R.string.ui_send_message)
+                    },
+                shape = CircleShape,
+                colors = IconButtonDefaults.iconButtonColors(
+                    containerColor = if (busy || canSend) scheme.primary else scheme.surfaceContainerHighest,
+                    contentColor = if (busy || canSend) scheme.onPrimary else scheme.onSurfaceVariant,
+                ),
+            ) {
+                if (busy) {
+                    StopGlyph(color = scheme.onPrimary)
+                } else {
+                    Icon(painterResource(R.drawable.ic_chat_arrow_up), null, Modifier.size(20.dp))
+                }
+            }
+        }
+    }
+}
+
 /**
  * The message composer with a floating mobile pill that gently opens on focus:
  * - Theme-colored Send, separate voice and attachment controls
@@ -207,6 +291,9 @@ internal fun MessageComposer(
     onSchedule: (() -> Unit)? = null,
     scheduleUnavailableReason: String? = null,
     chatOnly: Boolean = false,
+    compactComposer: Boolean = false,
+    onScrollToBottom: () -> Unit = {},
+    onExpandComposer: () -> Unit = {},
     /** Shown beside the queue button while busy: ask the typed text as a /btw side question. */
     onAskAside: (() -> Unit)? = null,
     /** Opens hands-free Live Mode; null while the experiment is switched off. */
@@ -724,7 +811,21 @@ internal fun MessageComposer(
     }
     val scheme = MaterialTheme.colorScheme
     val glass = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF
-    if (!desktop) {
+    if (compactComposer) {
+        CompactComposerDock(
+            modifier = modifier,
+            onPickImage = onAttachImage,
+            onPickFile = onAttachFile,
+            onSchedule = onSchedule,
+            scheduleUnavailableReason = scheduleUnavailableReason,
+            onScrollToBottom = onScrollToBottom,
+            onExpandComposer = onExpandComposer,
+            canSend = canSend,
+            onSend = onSend,
+            onStop = onStop,
+            busy = busy,
+        )
+    } else if (!desktop) {
         val expanded = focused && !isGroqActive
         val inset by animateDpAsState(if (glass) 16.dp else if (expanded) 10.dp else 16.dp,
             expressiveSpatialSpec(), label = "composerInset")
@@ -1158,7 +1259,7 @@ private fun ComposerLeadingButton(
                 contentColor = iconColor,
             ),
         ) {
-            NineDotsIcon(color = iconColor, expanded = expanded, size = 18.dp)
+            NineDotsIcon(color = iconColor, expanded = expanded, size = 22.dp)
         }
 
         DropdownMenu(
@@ -1282,7 +1383,7 @@ private fun ContextRingPlusButton(
                 },
             contentAlignment = Alignment.Center,
         ) {
-            NineDotsIcon(color = glyph, expanded = active, size = 18.dp)
+            NineDotsIcon(color = glyph, expanded = active, size = 22.dp)
         }
     }
 }

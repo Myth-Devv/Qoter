@@ -657,6 +657,7 @@ private fun ChatScreenContent(
     }
     // A real drag pauses following until the reader returns to the bottom.
     var pinnedToBottom by remember(state.sessionId) { mutableStateOf(false) }
+    var composerExpanded by remember(state.sessionId) { mutableStateOf(true) }
     var returnToQuestion by remember(state.sessionId) { mutableStateOf(true) }
     var chatWasBusy by remember(state.sessionId) { mutableStateOf(false) }
     val gestureActive = remember { mutableStateOf(false) }
@@ -2936,6 +2937,14 @@ private fun ChatScreenContent(
                     permissionControl = null,
                     modifier = Modifier.onSizeChanged { glassComposerHeight = it.height },
                     chatOnly = state.conversation.isChat,
+                    compactComposer = !pinnedToBottom && composerExpanded,
+                    onScrollToBottom = {
+                        pinnedToBottom = true
+                        scope.launch {
+                            listState.scrollToEnd(liveTail()) { pinnedToBottom && !gestureActive.value }
+                        }
+                    },
+                    onExpandComposer = { composerExpanded = false },
                     sendAllowed = viewModel.attachmentBlockReason() == null,
                     attachments = {
                         attachedResponse?.let { ref -> com.androidharness.app.ui.chat.rich.ResponseContextChip(ref.title) { attachedResponseJson = null } }

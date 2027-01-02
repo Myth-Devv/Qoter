@@ -1622,6 +1622,7 @@ private fun ChatScreenContent(
                 onSetCustomThinking = { name -> currentProvider?.let { viewModel.setCustomThinking(it.copy(model = currentModel.orEmpty()), name) } },
                 thinkingLevels = thinkingLevels,
                 permissionMode = state.permissionMode,
+                compactAccess = true,
                 canUndo = state.turnsWithCheckpoints.isNotEmpty(),
                 onOpenDrawer = onOpenDrawer,
                 onPickModel = {
@@ -2932,14 +2933,7 @@ private fun ChatScreenContent(
                         onOpenLimits = { showContext = true },
                         onCompact = { viewModel.send("/compact") },
                     ),
-                    permissionControl = if (state.conversation.isChat) null else {
-                        {
-                            com.androidharness.app.ui.chat.components.PermissionModeButton(
-                                mode = state.permissionMode,
-                                onSetMode = viewModel::setPermissionMode,
-                            )
-                        }
-                    },
+                    permissionControl = null,
                     modifier = Modifier.onSizeChanged { glassComposerHeight = it.height },
                     chatOnly = state.conversation.isChat,
                     sendAllowed = viewModel.attachmentBlockReason() == null,
@@ -3014,6 +3008,17 @@ private fun ChatScreenContent(
                     onAttachImage = { galleryLauncher.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                     onAttachFile = { fileLauncher.launch("*/*") },
                     onLiveMode = startLive,
+                    modelLabel = com.androidharness.app.core.ChatExperience.modelLabel(state.effectiveModel)
+                        ?: currentProvider?.model.orEmpty(),
+                    onPickModel = { activeModelPickerTarget = state.modelSelectionTarget },
+                    permissionMode = state.permissionMode,
+                    onSetPermission = viewModel::setPermissionMode,
+                    thinkingLevel = state.thinkingLevel,
+                    thinkingLevels = listOf(state.thinkingLevel),
+                    onSetThinking = viewModel::setThinkingLevel,
+                    onCustomizeThinking = null,
+                    onOpenGitHub = { currentProject?.let { githubProject = it.id to it.name } },
+                    onOpenDirectory = onOpenFiles,
                     voiceEngine = state.voiceEngine,
                     groqRecordState = voiceController.groqRecordState,
                     recordingDurationMs = voiceController.recordingDurationMs,

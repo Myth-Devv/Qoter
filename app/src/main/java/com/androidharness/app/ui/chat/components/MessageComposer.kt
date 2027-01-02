@@ -6,6 +6,8 @@ import com.androidharness.app.ui.theme.LocalHarnessGlassChromeBackdrop
 import com.androidharness.app.ui.theme.harnessGlassChrome
 import com.androidharness.app.ui.theme.harnessGlass
 import com.androidharness.app.data.SteeringMode
+import com.androidharness.app.agent.PermissionMode
+import com.androidharness.app.agent.ThinkingLevel
 import com.androidharness.app.ui.theme.LocalHarnessGlass
 import com.androidharness.app.ui.theme.HarnessGlassMode
 import com.androidharness.app.ui.common.ExpressiveDropdownMenu as DropdownMenu
@@ -97,6 +99,8 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import com.androidharness.app.ui.theme.HarnessGlassSurface as Surface
@@ -204,6 +208,16 @@ internal fun MessageComposer(
     onAskAside: (() -> Unit)? = null,
     /** Opens hands-free Live Mode; null while the experiment is switched off. */
     onLiveMode: (() -> Unit)? = null,
+    modelLabel: String,
+    onPickModel: () -> Unit,
+    permissionMode: PermissionMode,
+    onSetPermission: (PermissionMode) -> Unit,
+    thinkingLevel: ThinkingLevel,
+    thinkingLevels: List<ThinkingLevel>,
+    onSetThinking: (ThinkingLevel) -> Unit,
+    onCustomizeThinking: (() -> Unit)?,
+    onOpenGitHub: () -> Unit,
+    onOpenDirectory: () -> Unit,
     /** When true, send `onSilenceDetected` to auto-transcribe an idle locked recording. */
     autoSendEnabled: Boolean = false,
     /** Silence before auto-send in milliseconds (1000..5000, 100ms steps). */
@@ -357,6 +371,16 @@ internal fun MessageComposer(
                 onSchedule = onSchedule,
                 scheduleUnavailableReason = scheduleUnavailableReason,
                 onLiveMode = onLiveMode,
+                modelLabel = pickerLabel,
+                onPickModel = onPickModel,
+                permissionMode = permissionMode,
+                onSetPermission = onSetPermission,
+                thinkingLevel = thinkingLevel,
+                thinkingLevels = thinkingLevels,
+                onSetThinking = onSetThinking,
+                onCustomizeThinking = onCustomizeThinking,
+                onOpenGitHub = onOpenGitHub,
+                onOpenDirectory = onOpenDirectory,
                 autoSendEnabled = autoSendEnabled,
                 autoSendShowInPlus = autoSendShowInPlus,
                 onToggleAutoSend = onToggleAutoSend,
@@ -669,15 +693,6 @@ internal fun MessageComposer(
                         isGroqLocked -> trailing()
                         isGroqActive -> Spacer(Modifier.size(actionSize))
                         canSend || showStopOnly -> trailing()
-                        onLiveMode != null -> ExpressiveIconButton(preserveFill = true,
-                            onClick = { haptics.performHapticFeedback(HapticFeedbackType.Confirm); onLiveMode() },
-                            modifier = Modifier.size(actionSize).semantics { contentDescription = uiContext.getString(R.string.live_start) },
-                            shape = CircleShape,
-                            colors = IconButtonDefaults.iconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary)) {
-                            LiveGlyph(color = MaterialTheme.colorScheme.onPrimary)
-                        }
                         else -> ExpressiveIconButton(preserveFill = true, onClick = {}, enabled = false,
                             modifier = Modifier.size(actionSize).semantics { contentDescription = uiContext.getString(R.string.ui_send_message) },
                             shape = CircleShape,
@@ -993,6 +1008,16 @@ private fun ComposerLeadingButton(
     onSchedule: (() -> Unit)?,
     scheduleUnavailableReason: String?,
     onLiveMode: (() -> Unit)?,
+    modelLabel: String,
+    onPickModel: () -> Unit,
+    permissionMode: PermissionMode,
+    onSetPermission: (PermissionMode) -> Unit,
+    thinkingLevel: ThinkingLevel,
+    thinkingLevels: List<ThinkingLevel>,
+    onSetThinking: (ThinkingLevel) -> Unit,
+    onCustomizeThinking: (() -> Unit)?,
+    onOpenGitHub: () -> Unit,
+    onOpenDirectory: () -> Unit,
     autoSendEnabled: Boolean = false,
     autoSendShowInPlus: Boolean = true,
     onToggleAutoSend: (() -> Unit)? = null,
@@ -1022,7 +1047,7 @@ private fun ComposerLeadingButton(
                 contentColor = if (expanded) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
             ),
         ) {
-            Icon(painterResource(R.drawable.ic_chat_plus), null, Modifier.size(18.dp))
+            Icon(Icons.Filled.MoreHoriz, null, Modifier.size(18.dp))
         }
 
         DropdownMenu(
@@ -1044,65 +1069,47 @@ private fun ComposerLeadingButton(
                 )
                 androidx.compose.material3.HorizontalDivider()
             }
-            DropdownMenuItem(
-                text = { Text(uiContext.getString(R.string.ui_photo_or_image)) },
-                leadingIcon = { ImageGlyph(color = MaterialTheme.colorScheme.onSurfaceVariant, size = 18.dp) },
-                onClick = {
+            AccessMenu(
+                permissionMode = permissionMode,
+                onSetPermission = {
+                    expanded = false
+                    onSetPermission(it)
+                },
+                thinkingLevel = thinkingLevel,
+                thinkingLevels = thinkingLevels,
+                onSetThinking = {
+                    expanded = false
+                    onSetThinking(it)
+                },
+                onCustomizeThinking = onCustomizeThinking,
+                modelLabel = modelLabel,
+                onPickModel = {
+                    expanded = false
+                    onPickModel()
+                },
+                onOpenGitHub = {
+                    expanded = false
+                    onOpenGitHub()
+                },
+                onOpenDirectory = {
+                    expanded = false
+                    onOpenDirectory()
+                },
+                onLiveMode = { onLiveMode?.invoke() },
+                onPickImage = {
                     expanded = false
                     onPickImage()
                 },
-            )
-            DropdownMenuItem(
-                text = { Text(uiContext.getString(R.string.ui_any_file)) },
-                leadingIcon = { Icon(Icons.Outlined.Description, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp)) },
-                onClick = {
+                onPickFile = {
                     expanded = false
                     onPickFile()
                 },
+                onSchedule = onSchedule,
+                scheduleUnavailableReason = scheduleUnavailableReason,
+                onToggleAutoSend = onToggleAutoSend,
+                autoSendEnabled = autoSendEnabled,
+                autoSendShowInPlus = autoSendShowInPlus,
             )
-            if (onToggleAutoSend != null && autoSendShowInPlus) {
-                androidx.compose.material3.HorizontalDivider()
-                DropdownMenuItem(
-                    text = {
-                        androidx.compose.foundation.layout.Column {
-                            Text(uiContext.getString(R.string.settings_voice_auto_send))
-                            Text(uiContext.getString(R.string.settings_voice_auto_send_desc), style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp)) },
-                    trailingIcon = { Text(if (autoSendEnabled) "ON" else "OFF", style = MaterialTheme.typography.labelSmall, color = if (autoSendEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) },
-                    onClick = { expanded = false; onToggleAutoSend() },
-                )
-            }
-            if (onLiveMode != null) {
-                androidx.compose.material3.HorizontalDivider()
-                DropdownMenuItem(
-                    text = {
-                        androidx.compose.foundation.layout.Column {
-                            Text(uiContext.getString(R.string.live_title))
-                            Text(uiContext.getString(R.string.live_experimental), style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.tertiary)
-                        }
-                    },
-                    leadingIcon = { LiveGlyph(color = MaterialTheme.colorScheme.onSurfaceVariant, size = 18.dp) },
-                    onClick = { expanded = false; onLiveMode() },
-                )
-            }
-            if (onSchedule != null) {
-                androidx.compose.material3.HorizontalDivider()
-                DropdownMenuItem(
-                    text = {
-                        androidx.compose.foundation.layout.Column {
-                            Text(uiContext.getString(R.string.ui_schedule_message))
-                            scheduleUnavailableReason?.let { Text(it, style = MaterialTheme.typography.labelSmall) }
-                        }
-                    },
-                    leadingIcon = { Icon(androidx.compose.material.icons.Icons.Outlined.Schedule, null) },
-                    enabled = scheduleUnavailableReason == null,
-                    onClick = { expanded = false; onSchedule() },
-                )
-            }
         }
         contextRing?.popover?.invoke(contextOpen) { contextOpen = false }
     }
@@ -1163,7 +1170,7 @@ private fun ContextRingPlusButton(
                 },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(R.drawable.ic_chat_plus), null, Modifier.size(18.dp), tint = glyph)
+            Icon(Icons.Filled.MoreHoriz, null, Modifier.size(18.dp), tint = glyph)
         }
     }
 }

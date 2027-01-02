@@ -102,6 +102,7 @@ internal fun MainHeader(
     /** Choices for this provider; an empty list means no configurable effort. */
     thinkingLevels: List<ThinkingLevel>,
     permissionMode: PermissionMode,
+    compactAccess: Boolean = false,
     canUndo: Boolean,
     onOpenDrawer: () -> Unit,
     onPickModel: () -> Unit,
@@ -174,29 +175,31 @@ internal fun MainHeader(
                     ExpressiveIconButton(glassChrome = true, onClick = onOpenDrawer) {
                         Icon(painterResource(R.drawable.ic_chat_menu), contentDescription = uiContext.getString(R.string.ui_open_navigation), modifier = Modifier.size(18.dp))
                     }
-                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                        HeaderModelPicker(pickerLabel, onPickModel, Modifier.weight(1f, fill = false), scopeLabel = modelScopeLabel,
-                            compact = conversation.isChat)
-                        if (thinkingResolved?.customConfig != null || thinkingLevels.isNotEmpty() || thinkingResolved?.spec?.style == com.androidharness.app.agent.ThinkingSpecs.Style.AUTOMATIC) {
-                            Spacer(Modifier.width(4.dp))
-                            HeaderThinkingControl(thinkingLevel, thinkingLevels, thinkingMenu,
-                                { thinkingMenu = it }, onSetThinking, onPickModel, thinkingResolved, busy, onCustomizeThinking, onSetCustomThinking, onAddThinkingLevel)
+                    if (!compactAccess) {
+                        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                            HeaderModelPicker(pickerLabel, onPickModel, Modifier.weight(1f, fill = false), scopeLabel = modelScopeLabel,
+                                compact = conversation.isChat)
+                            if (thinkingResolved?.customConfig != null || thinkingLevels.isNotEmpty() || thinkingResolved?.spec?.style == com.androidharness.app.agent.ThinkingSpecs.Style.AUTOMATIC) {
+                                Spacer(Modifier.width(4.dp))
+                                HeaderThinkingControl(thinkingLevel, thinkingLevels, thinkingMenu,
+                                    { thinkingMenu = it }, onSetThinking, onPickModel, thinkingResolved, busy, onCustomizeThinking, onSetCustomThinking, onAddThinkingLevel)
+                            }
                         }
-                    }
 
-                    // Workspace files explorer, migrated here from the drawer;
-                    // workspace switching itself lives inside the file manager.
-                    if (!conversation.isChat) ExpressiveIconButton(glassChrome = true, onClick = onOpenFiles) {
-                        Icon(
-                            painterResource(R.drawable.ic_chat_folder),
-                            modifier = Modifier.size(18.dp),
-                            contentDescription = uiContext.getString(R.string.ui_workspace_files),
-                            tint = scheme.onSurfaceVariant,
-                        )
-                    }
-                    if (!conversation.isChat) ExpressiveIconButton(glassChrome = true, onClick = onOpenGitHub, enabled = canOpenGitHub) {
-                        Icon(painterResource(R.drawable.ic_github), contentDescription = uiContext.getString(R.string.ui_open_github),
-                            modifier = Modifier.size(18.dp))
+                        // Workspace files explorer, migrated here from the drawer;
+                        // workspace switching itself lives inside the file manager.
+                        if (!conversation.isChat) ExpressiveIconButton(glassChrome = true, onClick = onOpenFiles) {
+                            Icon(
+                                painterResource(R.drawable.ic_chat_folder),
+                                modifier = Modifier.size(18.dp),
+                                contentDescription = uiContext.getString(R.string.ui_workspace_files),
+                                tint = scheme.onSurfaceVariant,
+                            )
+                        }
+                        if (!conversation.isChat) ExpressiveIconButton(glassChrome = true, onClick = onOpenGitHub, enabled = canOpenGitHub) {
+                            Icon(painterResource(R.drawable.ic_github), contentDescription = uiContext.getString(R.string.ui_open_github),
+                                modifier = Modifier.size(18.dp))
+                        }
                     }
                     if (conversation.isChat) {
                         if (glass) Spacer(Modifier.width(4.dp))

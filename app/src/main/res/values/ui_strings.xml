@@ -1118,6 +1118,8 @@
     <string name="ui_resolving">"Resolving…"</string>
     <string name="ui_installs_bash_git_gh_python_3_pip">"Installs bash, git, gh, python 3, pip, node.js and npm into private storage."</string>
     <string name="ui_model">"Model"</string>
+    <string name="access_permission">"Permission"</string>
+    <string name="access_thinking">"Thinking"</string>
     <string name="ui_no_provider_connected">"No provider connected"</string>
     <string name="ui_context_window_1183">"Context window"</string>
     <string name="ui_default_permission">"Default permission"</string>

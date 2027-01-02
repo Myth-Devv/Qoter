@@ -45,7 +45,7 @@ android {
     namespace = "com.androidharness.app"
     // The in-app picker must be able to switch languages without a Play download.
     bundle { language { enableSplit = false } }
-    compileSdk = 37
+    compileSdk = 36
     if (hasNdk) {
         ndkVersion = pinnedNdk
         externalNativeBuild {
@@ -59,11 +59,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.androidharness.app"
+        applicationId = "com.qoter.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 44
-        versionName = "1.1.1"
+        versionCode = 45
+        versionName = "1.1.2"
         buildConfigField("String", "GITHUB_CLIENT_ID", "\"$githubClientId\"")
         buildConfigField("boolean", "PLAY_DISTRIBUTION", (distributionChannel == "play").toString())
         if (hasNdk) {
